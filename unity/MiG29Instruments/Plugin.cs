@@ -157,7 +157,10 @@ namespace MiG29SMTInstruments
                 try
                 {
                     bool any = false;
-                    foreach (var a in UnityEngine.Object.FindObjectsOfType<Aircraft>())
+                    foreach (var a in (MissionManager.IsRunning
+                ? UnitRegistry.allAircraft.Where(u => u != null && u.gameObject.activeInHierarchy &&
+                    (u.hideFlags & HideFlags.DontSave) == 0).OrderBy(u => u.GetInstanceID()).ToArray()
+                : UnityEngine.Object.FindObjectsOfType<Aircraft>()))
                         if (((Unit)a).definition != null && ((Unit)a).definition.jsonKey == MiG29Key)
                         {
                             any = true;
