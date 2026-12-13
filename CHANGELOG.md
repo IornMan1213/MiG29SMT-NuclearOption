@@ -7,6 +7,8 @@ from the MiG-29 Fulcrum mod's Update 9.5. The spine tank also holds its fuel now
 **Multiplayer:** the damage parts changed, so players on this version and on SMT 0.2.2 cannot fly together. Everyone in a server
 needs the same version.
 
+- **Loading screens of the SMT.** The four loading screens showed the 9.12; they now show the SMT in flight, in its BDF
+  liveries. Its card in DOORMAN's mod list has a picture too.
 - **The dorsal spine tank holds fuel.** The SMT carries 4,460 kg of internal fuel, as its description always said; until now the
   build filled its tanks to the 9.12's 3,690 kg. The extra 770 kg sits in the fuselage tanks under the raised spine. Range and
   endurance grow by about a fifth; with full internal fuel the jet is a little heavier, so it turns and climbs a little less until
@@ -19,9 +21,9 @@ needs the same version.
 - **Missiles no longer strip a whole side off as easily.** A missile's blast reaches each part in a straight line, and anything in
   the way shields it. The MiG's booms, fins, LERX, intakes and wing panels stick out to the side with nothing in front of them,
   so a near miss from the side took them all at once. They now stand up to blast half again as well, and the blast now reaches
-  each part at its inboard side, so it has to get through the parts further out first. In tests on the 9.12, a burst 7 m to the side takes
-  7 parts instead of 11 (that wing, its control surfaces and the fin; the boom, LERX, intake and nose stay on), and one 5 m out
-  takes 7 instead of about 14. Ailerons, flaps and stabilators can now be damaged by blast too; before, it missed them.
+  each part at its inboard side, so it has to get through the parts further out first. In tests a burst 7 m to the side takes
+  7 parts instead of 11 (that wing, its control surfaces, the stabilator and the fin; the boom, LERX, intake and nose stay on),
+  on the SMT as on the 9.12, and on the 9.12 one 5 m out takes 7 instead of about 14. Ailerons, flaps and stabilators can now be damaged by blast too; before, it missed them.
   Blast damage is worked out by the host, so this applies when the host has this version.
 - **The intakes run all the way to the engines.** Looking into an intake you now see down the duct to the RD-33's fan face, as
   on the stock jets whose ducts reach their engines, instead of a black panel half a metre inside the lip. The duct darkens toward
