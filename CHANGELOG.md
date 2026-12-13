@@ -16,9 +16,6 @@ needs the same version.
   nearby boats and aircraft. The game took the full tank's weight off a fuselage part that no longer carried it. The fuel weight
   now goes back on the pylon just before release, so only the tank that is really there leaves. Thanks to SaWools for the report
   and the loadout that reproduced it.
-- **The centreline drop tank no longer knocks the tail cone loose.** The PTB-1500's tail reached a few centimetres into the
-  tail cone's hitbox, and on spawning the game pushed the two apart hard enough to break the tail cone's joint before the jet
-  had moved. The tail cone then hung on its nozzles alone. The tank now clears it.
 - **Missiles no longer strip a whole side off as easily.** A missile's blast reaches each part in a straight line, and anything in
   the way shields it. The MiG's booms, fins, LERX, intakes and wing panels stick out to the side with nothing in front of them,
   so a near miss from the side took them all at once. They now stand up to blast half again as well, and the blast now reaches
@@ -38,6 +35,7 @@ needs the same version.
   nozzle no longer leaves an empty can.
 - **Damage shows before the holes from hits.** As a part takes damage from blasts, fire or many hits, small torn patches open
   evenly over it onto the structure underneath, as on the stock jets. Bullet holes still appear exactly where each round lands.
+- **The damage display shows the MiG's own parts.** One image for each of the 32 parts.
 - **The MiG breaks up like a MiG.** Its damage parts are its own now, instead of the stock KR-67's: 32 parts split on the
   MiG-29's own joints (the radome seam, the frame behind the canopy, the wing frame, the nacelle frame, the wing root rib, the
   rib between flap and aileron, the tip rib, the fin roots). A broken cockpit section takes the canopy and nose gear, the
@@ -62,9 +60,6 @@ needs the same version.
 - **The cockpit section takes its corners.** The leading-edge extensions' forward corners beside the cockpit (the gun bay on
   the left) now break with the cockpit section instead of coming off as a block of their own; each extension runs from the
   frame behind the canopy to the wing.
-- **The damage display works again.** It shows every one of the MiG's own parts; most of it had gone blank.
-- **No bulkhead edge under the nose.** The bulkhead behind the radome follows the nose's own shape instead of an oval whose
-  rim showed through the skin above and below the nose.
 - **A broken part falls clear.** A part that breaks off stops colliding with the jet it left, so it never jams in place.
   Needs the plugin.
 
