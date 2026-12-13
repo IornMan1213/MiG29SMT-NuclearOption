@@ -303,3 +303,19 @@ and install folder, so both mods load together.
   200 m/s would burst an unpowered bomb, so the KAB-500L's is tuned off.
 - **Own signature on the right screen**: heat is the sum of each nozzle's `IRSource.intensity` (set by `JetNozzle` from thrust and
   afterburner) against its maximum; the nozzles must come from the unit's part list in flight, or the reading stays at zero.
+
+## MiG-29SMT 0.3.0 (2026-12-13): the MiG-29 Update 9.5 damage model
+The Fulcrum's 9.5 commits (`d0b6f15`..`3475ab5` in the MiG-29 repository) cherry-picked one by one; the shared tool and plugin
+files are now line for line the Fulcrum's apart from the SMT names. What differs for the SMT:
+- **Root part**: the prefab root is `MiG29SMT`, so `MiG29Parts.Root` names it (the 9.12's table used the literal `MiG29`, which
+  `Find` would not have found here). `fm_config.json` and `aero_reference.json` key the root part `MiG29SMT` too.
+- **Fuel**: `Restructure` used to take the KR-67's tanks x 0.45 (8,200 -> 3,690 kg), which is also what every SMT up to 0.2.2
+  carried, though the README and `fm_config.json` said 4,460 kg. `MiG29Parts.InternalFuelKg` is now the SMT's total: the 9.12's
+  shares (0.30 / 0.22 / 0.16 / 4 x 0.08 of 3,690 kg) plus the spine tank's 770 kg, half on `forward_fuselage` and half on the root,
+  the parts under the raised spine (`smt_hump.py`: z 5.0 to -1.6). The build log prints `fuel: KR-67 8200 kg x 0.45 = 3690 kg
+  (9.12) + spine tank -> 4460 kg`.
+- `python tools/fm_sim.py --check` gives the same numbers as SMT 0.2.2: the flight model's fuel was already 4,460 kg.
+- Build check against the Fulcrum 0.9.5 log: same 32 parts, 22 seam joints, hitbox coverage per part identical, 11,549 kg empty
+  with the centre of gravity held at z -0.762; the structure differs by 77 quads (the raised spine).
+- Build on Linux: pass `-Blender ~/.local/opt/blender-5.2.3-linux-x64/blender` when `/usr/bin` is first on `PATH`
+  (the distro's Blender 4.0 has no `Mesh.set_sharp_from_angle`), and use `/usr/bin/python3` (it has numpy).
