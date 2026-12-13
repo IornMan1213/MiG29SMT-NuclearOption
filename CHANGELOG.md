@@ -37,7 +37,7 @@ needs the same version.
   nozzle no longer leaves an empty can.
 - **Damage shows before the holes from hits.** As a part takes damage from blasts, fire or many hits, small torn patches open
   evenly over it onto the structure underneath, as on the stock jets. Bullet holes still appear exactly where each round lands.
-- **The damage display shows the MiG's own parts.** One image for each of the 32 parts.
+- **The damage display shows the MiG's own parts**, drawn from them (30 part images), instead of the KR-67's layout.
 - **The MiG breaks up like a MiG.** Its damage parts are its own now, instead of the stock KR-67's: 32 parts split on the
   MiG-29's own joints (the radome seam, the frame behind the canopy, the wing frame, the nacelle frame, the wing root rib, the
   rib between flap and aileron, the tip rib, the fin roots). A broken cockpit section takes the canopy and nose gear, the
