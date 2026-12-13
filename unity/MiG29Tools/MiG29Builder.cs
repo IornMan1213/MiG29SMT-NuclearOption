@@ -21,7 +21,7 @@ namespace MiG29SMTTools
 
         public const string JsonKey = "mig29smt_Fulcrum";
         public const string DisplayName = "MiG-29SMT";
-        public const string Version = "0.2.2";
+        public const string Version = "0.3.0";
 
         // MiG model frame -> aircraft root. Puts MiG main wheels on the KR-67 main gear and MiG wheels on KR-67 ground line.
         static readonly Vector3 ModelOffset = new Vector3(0f, -0.44f, -2.655f);
@@ -1212,7 +1212,7 @@ namespace MiG29SMTTools
         // the empty aircraft's centre of gravity along the jet, as the flight model was tuned (tools/fm_sim.py), prefab frame
         const float DryCgZ = -0.7624f;
         const float MassScale = 0.72f;   // KR-67 16.0 t empty -> 11.5 t (MiG-29: ~11 t)
-        const float FuelScale = 0.45f;   // 8.2 t internal fuel -> 3.7 t (MiG-29: ~3.5 t)
+        const float FuelScale = 0.45f;   // 8.2 t internal fuel -> 3.7 t (MiG-29 9.12: ~3.5 t); the SMT adds its spine tank (MiG29Parts.InternalFuelKg)
 
         // The SMT's Zhuk-ME in place of the KR-67's radar (which the 9.12 keeps as its N019). The game's radar sees a target while
         // (maxRange / distance) x RCS^0.25 - clutter x clutterFactor stays above minSignal, inside radarCone (half-angle, deg) of

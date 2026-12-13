@@ -1,7 +1,7 @@
 using HarmonyLib;
 using UnityEngine;
 
-namespace MiG29Instruments
+namespace MiG29SMTInstruments
 {
     // Where a missile's blast hits each part. The game traces one line from the burst to each part's pivot, and the parts that line
     // passes through on the way shield the part (DamageEffects.FragTrace). The MiG's pivots sit in the middle of each part's skin, so

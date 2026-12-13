@@ -83,7 +83,7 @@ namespace MiG29SMTTools
                 if (ax < BodyHalf) return "aft_spine";
                 return S(ax < BoomInner ? "nacelle" : "boom");
             }
-            return ax < BodyHalf ? "MiG29" : S("centre_wing");
+            return ax < BodyHalf ? Root : S("centre_wing");
         }
 
         /// <summary>
@@ -182,6 +182,15 @@ namespace MiG29SMTTools
         // in the centre wing), scaled to the aircraft's empty mass. Fuel: the fuselage tanks 1-3 (forward fuselage, centre, aft
         // spine) and the wing tanks (centre wing and inner consoles). Joint strengths in kN: the fuselage frames and wing root the
         // strongest, tips, radome and tail cone the weakest.
+        // The SMT: the root part is named for the jet (MiG29Builder names the prefab root "MiG29SMT"). Its internal fuel is the 9.12's
+        // 3,690 kg in the same tanks plus the dorsal spine tank (tools/smt_hump.py, fm_config.json fuelKg 4,460): the extra 770 kg
+        // lies along the raised spine from the canopy back to the fins, half over the forward fuselage and half over the centre.
+        // Shares are kg of the 9.12's tanks (MiG-29 9.12: 0.30 / 0.22 / 0.16 / 4 x 0.08 of 3,690 kg) over the SMT's total.
+        internal const string Root = "MiG29SMT";
+        internal const float InternalFuelKg = 4460f;
+        const float Hump = InternalFuelKg - 3690f;
+        static float Fuel(float kg) => kg / InternalFuelKg;
+
         static Dictionary<string, string[]> holds;
         /// <summary>The parts each part is fastened to by its own joints (they stay when it breaks off).</summary>
         public static string[] HeldBy(string part)
@@ -194,11 +203,11 @@ namespace MiG29SMTTools
         {
             var t = new List<Def>
             {
-                D("MiG29", "MiG29", 900, 0.30f, Keep),
-                D("forward_fuselage", "fuselage_F", 700, 0.22f, new Vector3(0f, -0.027f, 1.525f), J("MiG29", 200)),
+                D(Root, Root, 900, Fuel(1107f + Hump / 2f), Keep),
+                D("forward_fuselage", "fuselage_F", 700, Fuel(811.8f + Hump / 2f), new Vector3(0f, -0.027f, 1.525f), J(Root, 200)),
                 D("cockpit_section", "cockpit", 1000, 0, new Vector3(0f, -0.187f, 4.064f), J("forward_fuselage", 200)),
                 D("radome", "nose", 250, 0, new Vector3(0f, -0.39f, 6.653f), J("cockpit_section", 40)),
-                D("aft_spine", "fuselage_R", 500, 0.16f, new Vector3(0f, -0.598f, -2.957f), J("MiG29", 200)),
+                D("aft_spine", "fuselage_R", 500, Fuel(590.4f), new Vector3(0f, -0.598f, -2.957f), J(Root, 200)),
                 D("tail_cone", "tail", 250, 0, new Vector3(0f, -0.539f, -4.645f), J("aft_spine", 50)),
             };
             foreach (var s in new[] { "L", "R" })
@@ -209,8 +218,8 @@ namespace MiG29SMTTools
                 {
                     D("lerx_" + s, "wingRoot_" + s, 275, 0, P(0.92f, -0.25f, 2.19f), J("forward_fuselage", 150), J("centre_wing_" + s, 150), J("intake_" + s, 100)),
                     D("intake_" + s, "intake_" + s, 300, 0, P(0.69f, -0.906f, 1.3f), J("forward_fuselage", 60), J("centre_wing_" + s, 100)),
-                    D("centre_wing_" + s, "gearbay_" + s, 650, 0.08f, P(1.05f, -0.621f, -0.768f), J("MiG29", 200)),
-                    D("wing_inner_" + s, "wing1_" + s, 300, 0.08f, P(2.525f, -0.32f, -1.717f), J("centre_wing_" + s, 200)),
+                    D("centre_wing_" + s, "gearbay_" + s, 650, Fuel(295.2f), P(1.05f, -0.621f, -0.768f), J(Root, 200)),
+                    D("wing_inner_" + s, "wing1_" + s, 300, Fuel(295.2f), P(2.525f, -0.32f, -1.717f), J("centre_wing_" + s, 200)),
                     D("wing_outer_" + s, "wing2_" + s, 130, 0, P(4.102f, -0.423f, -2.593f), J("wing_inner_" + s, 100)),
                     D("wingtip_" + s, "wingtip_" + s, 45, 0, P(5.143f, -0.473f, -3.453f), J("wing_outer_" + s, 50)),
                     D("flap_" + s, "flap_" + s, 40, 0, Keep, J("wing_inner_" + s, 100)),
@@ -248,8 +257,11 @@ namespace MiG29SMTTools
         {
             var upType = T("UnitPart"); var tankType = T("FuelTank");
             var defs = Table();
-            // fuel: the KR-67's total, scaled to the MiG's, shared out below
-            float fuelTotal = root.GetComponentsInChildren(tankType, true).Sum(c => new SerializedObject(c).FindProperty("fuelCapacity").floatValue) * fuelScale;
+            // fuel: the SMT's own total, shared out below. The KR-67's total times fuelScale is the 9.12's 3,690 kg; until 0.3.0 the SMT
+            // was built with that too, so the spine tank its README and flight model count on held nothing.
+            float kr67Fuel = root.GetComponentsInChildren(tankType, true).Sum(c => new SerializedObject(c).FindProperty("fuelCapacity").floatValue);
+            float fuelTotal = InternalFuelKg;
+            Debug.Log($"[MiG29] fuel: KR-67 {kr67Fuel:F0} kg x {fuelScale} = {kr67Fuel * fuelScale:F0} kg (9.12) + spine tank -> {fuelTotal:F0} kg");
 
             // 1. the leading-edge strips go (nothing hangs on them but their own hidden KR-67 meshes)
             foreach (var n in Dropped)

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MiG29Tools
+namespace MiG29SMTTools
 {
     // The MiG's internal structure, from scratch: fuselage ring frames, frames round each engine, and the wing's ribs and spars.
     // A broken stock jet shows ribs and spars in its wings and frames in its fuselage (the KR-67's outer wing: ribs about every

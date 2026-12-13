@@ -307,7 +307,7 @@ namespace MiG29SMTTools
                         sb.AppendLine($"  {Path(c.transform, g.transform)} [{c.GetType().Name}].{it.propertyPath} -> {rg.name} ({r.GetType().Name})");
                     }
                 }
-                File.WriteAllText("MiG29Out/inspect_parts.txt", sb.ToString());
+                File.WriteAllText("MiG29SMTOut/inspect_parts.txt", sb.ToString());
                 EditorApplication.Exit(0);
             }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
