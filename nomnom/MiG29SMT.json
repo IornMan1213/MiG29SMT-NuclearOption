@@ -28,7 +28,7 @@
       "type": "addon",
       "gameVersion": "0.34.6",
       "downloadUrl": "https://github.com/IornMan1213/MiG29SMT-NuclearOption/releases/download/v0.3.0/MiG-29SMT-Mod_0.3.0.zip",
-      "hash": "sha256:51ef149e4130ca771df87ef614af23f482029a1a8f45a4fbdb9bca2705800ec7",
+      "hash": "sha256:767ec1099573d60f9b9f82149f4fe4f1d91e358397d5a8f6c144d52098d6924a",
       "extends": {
         "id": "com.nikkorap.blueprinter",
         "version": "2.1.1"
