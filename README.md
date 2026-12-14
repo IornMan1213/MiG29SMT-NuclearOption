@@ -4,12 +4,13 @@ A flyable MiG-29SMT (9.19), the modernised Fulcrum, for [Nuclear Option](https:/
 It is a separate jet from the [MiG-29 Fulcrum mod](https://github.com/IornMan1213/MiG29-NuclearOption) (the 9.12) and installs
 beside it. It has an all-glass cockpit, the R-77 active radar missile, laser-guided Kh-29L and KAB-500L strike weapons, the
 Kh-31P anti-radiation missile, more fuel in the SMT's dorsal spine, and everything the 9.12 has: its own flight model, R-27R /
-R-27T / R-73 / R-60M, the GSh-30-1 cannon, drop tanks, flares and chaff, airbrakes, a brake chute, intake FOD doors, stock-style
-damage and rear-view mirrors that reflect with the [NO Mirrors](https://github.com/IornMan1213/NuclearOption-Mirrors) plugin.
+R-27T / R-73 / R-60M, the GSh-30-1 cannon, drop tanks, flares and chaff, airbrakes, a brake chute, intake FOD doors, the MiG-29
+damage model and rear-view mirrors that reflect with the [NO Mirrors](https://github.com/IornMan1213/NuclearOption-Mirrors) plugin.
 
 [![Latest release](https://img.shields.io/github/v/release/IornMan1213/MiG29SMT-NuclearOption?include_prereleases&label=release)](https://github.com/IornMan1213/MiG29SMT-NuclearOption/releases)
 [![Licence: code MIT, model CC BY-NC-SA 4.0](https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY--NC--SA%204.0-blue)](#licence)
 [![Nuclear Option + Blueprinter](https://img.shields.io/badge/Nuclear%20Option-Blueprinter%202.1.1%2B-red)](https://github.com/nikkorap/NOBlueprinter-Releases)
+![GitHub Downloads (all assets, latest release)](https://img.shields.io/github/downloads/IornMan1213/MiG29SMT-NuclearOption/latest/total?style=flat&link=https%3A%2F%2Fgithub.com%2FIornMan1213%2FMiG29SMT-NuclearOption%2Freleases%2Flatest)
 
 **[Releases](https://github.com/IornMan1213/MiG29SMT-NuclearOption/releases) · [Report an issue](https://github.com/IornMan1213/MiG29SMT-NuclearOption/issues/new/choose) · [MiG-29 Fulcrum mod](https://github.com/IornMan1213/MiG29-NuclearOption)**
 

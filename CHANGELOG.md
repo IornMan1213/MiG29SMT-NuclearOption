@@ -1,6 +1,30 @@
 # Changelog
 
-## Unreleased
+## SMT 0.3.0
+**The MiG-29 damage model.** The SMT now takes damage and breaks apart as a MiG-29, not as a reskinned KR-67, with everything
+from the MiG-29 Fulcrum mod's Update 9.5. The spine tank also holds its fuel now.
+
+**Multiplayer:** the damage parts changed, so players on this version and on SMT 0.2.2 cannot fly together. Everyone in a server
+needs the same version.
+
+- **Loading screens of the SMT.** The four loading screens showed the 9.12; they now show the SMT in flight, in its BDF
+  liveries. Its card in DOORMAN's mod list has a picture too.
+- **The dorsal spine tank holds fuel.** The SMT carries 4,460 kg of internal fuel, as its description always said; until now the
+  build filled its tanks to the 9.12's 3,690 kg. The extra 770 kg sits in the fuselage tanks under the raised spine. Range and
+  endurance grow by about a fifth; with full internal fuel the jet is a little heavier, so it turns and climbs a little less until
+  some is burned.
+- **Dropping an empty drop tank no longer destroys the jet.** Once a tank had fed most of its fuel into the internal tanks (for
+  example after a while in flight with the internal tanks half full), releasing it threw the jet away at once, and could push
+  nearby boats and aircraft. The game took the full tank's weight off a fuselage part that no longer carried it. The fuel weight
+  now goes back on the pylon just before release, so only the tank that is really there leaves. Thanks to SaWools for the report
+  and the loadout that reproduced it.
+- **Missiles no longer strip a whole side off as easily.** A missile's blast reaches each part in a straight line, and anything in
+  the way shields it. The MiG's booms, fins, LERX, intakes and wing panels stick out to the side with nothing in front of them,
+  so a near miss from the side took them all at once. They now stand up to blast half again as well, and the blast now reaches
+  each part at its inboard side, so it has to get through the parts further out first. In tests a burst 7 m to the side takes
+  7 parts instead of 11 (that wing, its control surfaces, the stabilator and the fin; the boom, LERX, intake and nose stay on),
+  on the SMT as on the 9.12, and on the 9.12 one 5 m out takes 7 instead of about 14. Ailerons, flaps and stabilators can now be damaged by blast too; before, it missed them.
+  Blast damage is worked out by the host, so this applies when the host has this version.
 - **The intakes run all the way to the engines.** Looking into an intake you now see down the duct to the RD-33's fan face, as
   on the stock jets whose ducts reach their engines, instead of a black panel half a metre inside the lip. The duct darkens toward
   the back and takes no livery paint.
@@ -8,11 +32,38 @@
   wall to wall on the ground with the engines running, and lies flush with the duct roof in flight instead of vanishing. The
   stowed main wheels no longer show inside the ducts.
 - **Breaking apart looks more like the stock jets.** Losing the nose now drops the whole radome, leaving a bulkhead and radar dish
-  behind it, instead of only the pitot. The leading-edge strips of each wing break off visibly instead of vanishing. An exposed
+  behind it, instead of only the pitot. An exposed
   intake duct reads as a metal trunk instead of a black hole. The engines leave with their own stretch of duct, and a broken-off
   nozzle no longer leaves an empty can.
 - **Damage shows before the holes from hits.** As a part takes damage from blasts, fire or many hits, small torn patches open
   evenly over it onto the structure underneath, as on the stock jets. Bullet holes still appear exactly where each round lands.
+- **The damage display shows the MiG's own parts**, drawn from them (30 part images), instead of the KR-67's layout.
+- **The MiG breaks up like a MiG.** Its damage parts are its own now, instead of the stock KR-67's: 32 parts split on the
+  MiG-29's own joints (the radome seam, the frame behind the canopy, the wing frame, the nacelle frame, the wing root rib, the
+  rib between flap and aileron, the tip rib, the fin roots). A broken cockpit section takes the canopy and nose gear, the
+  leading-edge extensions and intakes break off whole, the fins can be shot off on their own, and pylons leave with their wing
+  panel. Masses, joint strengths and fuel tanks follow the real jet; the flight model is unchanged.
+- **Hits land on the MiG's own shape.** Every part's hitbox is fitted to its own skin, and rounds no longer pass between parts
+  along the seams.
+- **Ribs, spars and frames inside.** Broken wings show their ribs and spars, with a rib on each side of every joint, and the
+  fuselage, engine bays and leading-edge extensions show their frames, through holes and at breaks.
+- **Fire, smoke and fuel leaks come from the jet.** A burning tank, a leak, a failed engine's smoke and the debris of a part
+  breaking off now start on that part's skin, instead of up to 2 m away (an outer wing tank used to burn in the air ahead of the
+  wing). Needs the plugin.
+- **Broken edges have frames.** Where a part breaks away, its edge shows a few centimetres of structure instead of a
+  paper-thin skin.
+- **Breaks tear instead of cutting clean.** The skin along a break is ragged, with teeth and waves, instead of a straight
+  line. When a part breaks off, up to 24 torn skin patches rip away from both sides of the break and tumble off (with the
+  plugin). Up close only: at a distance the jet keeps its lighter straight-edged skin.
+- **More inside.** Fuselage frames have inner flanges and stringers run between them, wing ribs have lightening holes and
+  caps, and spars have caps.
+- **Broken members stick out.** Where a part breaks off, the ribs, spars and stringers that crossed the joint snap a little
+  way past it: the part that stays keeps a ragged stub of each, 7 to 21 cm long.
+- **The cockpit section takes its corners.** The leading-edge extensions' forward corners beside the cockpit (the gun bay on
+  the left) now break with the cockpit section instead of coming off as a block of their own; each extension runs from the
+  frame behind the canopy to the wing.
+- **A broken part falls clear.** A part that breaks off stops colliding with the jet it left, so it never jams in place.
+  Needs the plugin.
 
 ## SMT 0.2.2
 - **Team liveries.** Two for each side, offered only at that side's airbases, so BDF pilots never get PALA's and the reverse:

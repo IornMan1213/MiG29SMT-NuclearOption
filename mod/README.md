@@ -1,14 +1,14 @@
-# MiG-29SMT for Nuclear Option (v0.2.2)
+# MiG-29SMT for Nuclear Option (v0.3.0)
 
 The modernised MiG-29SMT (9.19): an all-glass cockpit, the R-77 active radar missile, laser-guided Kh-29L and KAB-500L, the
 Kh-31P anti-radiation missile and more internal fuel, on top of everything the MiG-29 Fulcrum mod's 9.12 has (flight model,
 R-27R / R-27T / R-73 / R-60M, GSh-30-1, drop tanks, flares and chaff, airbrakes, brake chute, intake FOD doors, canopy and gear
-doors, stock-style damage, rear-view mirrors). It is a separate jet from the MiG-29 Fulcrum mod and installs beside it.
+doors, the MiG-29 damage model, rear-view mirrors). It is a separate jet from the MiG-29 Fulcrum mod and installs beside it.
 
 ## Install
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx) into the Nuclear Option folder.
 2. Install [Blueprinter](https://github.com/nikkorap/NOBlueprinter-Releases) (2.1.1 or newer) into `BepInEx/plugins`.
-3. Unzip `MiG-29SMT-Mod_0.2.2.zip` into `BepInEx/plugins/MiG-29SMT/` (it holds `MiG-29SMT_0.2.2.nobp` and
+3. Unzip `MiG-29SMT-Mod_0.3.0.zip` into `BepInEx/plugins/MiG-29SMT/` (it holds `MiG-29SMT_0.3.0.nobp` and
    `MiG29SMTInstruments.dll`), or install the mod with a NOMNOM mod manager such as NOMM (listed as MiG-29SMT).
    Remove older `MiG-29SMT_*.nobp` files. The DLL draws the cockpit screens, gives the drop tanks their fuel and works the brake
    chute, intake doors, nozzles and gear path; without it the SMT still flies, with dark screens, empty drop tanks, no brake
@@ -21,14 +21,16 @@ Multiplayer: everyone needs the same mod set (Blueprinter checks this).
 
 ## Features
 - **Flight model** from the MiG-29 Fulcrum mod, tuned offline against published MiG-29 data: ~1,530 km/h at sea level, Mach 2.24
-  at 13 km, ~28 deg/s instantaneous and ~19-20 deg/s sustained turn, 9 g limit, RD-33 engines (52 kN dry / ~90 kN wet in game).
-  The SMT's dorsal spine holds an extra tank: **4,460 kg of internal fuel** (the 9.12 carries 3,690 kg). Radar size 0.15 clean
+  at 13 km, ~210 km/h stall, ~28 deg/s instantaneous and ~19-20 deg/s sustained turn, 9 g limit, RD-33 engines (52 kN dry /
+  ~90 kN wet in game, no thrust vectoring), 11.5 t empty. The SMT's dorsal spine holds an extra tank: **4,460 kg of internal
+  fuel** (the 9.12 carries 3,690 kg). Radar size 0.15 clean
   (a little below the 9.12's 0.2, for the SMT's radar-absorbent treatment); stores add to it.
 - **Cobra button**: **Ctrl+C** turns Stability Assist (the pitch, g and angle-of-attack limiters) off for a Cobra or another
   post-stall move. They come back on by themselves once the nose is down again or the jet is slower than 140 km/h, after 4
-  seconds at most; press the key again to end it early. A short tone marks both. Key, time and tone are in Configuration
+  seconds at most; press the key again to end it early. A short tone marks both. Works below about 630 km/h. Key, time and tone are in Configuration
   Manager (MiG-29SMT Instruments > Flight), including a joystick button (`JoystickButton5` for any controller,
   `Joystick1Button5` for the first one). The plugin's keys do nothing while you type in chat.
+  Flat all-moving stabilators (pitch + differential roll), rudders, ailerons and flaps all move physically.
 - **Weapons**
   - R-77 (RVV-AE, AA-12 Adder): active radar, fire-and-forget once its own radar has the target, ~60 km. Lattice tail fins, on
     AKU-170 launchers.
@@ -59,10 +61,18 @@ Multiplayer: everyone needs the same mod set (Blueprinter checks this).
 - **Airbrakes** open with the throttle at idle; the **brake chute** streams after touchdown with the throttle at idle above
   ~110 km/h and is dropped below ~30 km/h or when you open the throttle; the **intake FOD doors** close on the ground below
   200 km/h with the engines running.
-- **Damage like the stock jets**: soot, dents and scorched patches that spread, bullet holes where you are hit, and parts that
-  break off cleanly with structure inside.
+- **Airframe**: canopy opens from its rear hinge on the ground and ejects with the seat; nose and main gear doors open with
+  the gear, and the main legs fold into the wing roots along the real path; the RD-33 nozzles open and close with power; the
+  intakes run back to the engines' fan faces.
+- **MiG-29 damage model**: 32 damage parts split on the MiG-29's own joints (radome seam, the frame behind the canopy, wing and
+  nacelle frames, wing ribs, fin roots), with their own masses, fuel tanks and joint strengths; hitboxes fitted to each part's
+  skin; ribs, spars and frames inside that show through holes and at breaks; torn edges, skin shards and stubs of structure where a
+  part breaks off; soot, dents and damage patches that spread, bullet holes where you are hit; fire, leaks and smoke on the part
+  that is hurt.
+- **Cockpit damage display** and map icon drawn from the SMT itself.
 - **Liveries**: two for each side, each offered only at that side's airbases: BDF Steel 41 and BDF Digital 68, PALA Digital Sand
   402 and PALA Ash 427. VKS Grey 26 and Dark Grey 52 are on the Steam Workshop (links in the README).
+- Four loading screens.
 
 ## Cockpit
 An all-glass panel with three large colour displays, each in a bezel. They are drawn by `MiG29SMTInstruments.dll`, only while
@@ -95,6 +105,11 @@ mirror settings). **Ctrl+M** folds the mirrors.
   when you join.
 - **The screens are dark, the drop tanks give no fuel, no brake chute.** These come from `MiG29SMTInstruments.dll`: it must be in
   `BepInEx/plugins` (next to the .nobp is fine). `BepInEx/LogOutput.log` then shows a line starting `MiG-29 instruments on`.
+  The chute needs the throttle at idle after touchdown, and is used once per landing. Tanks can't be released with the gear down.
+- **"2 copies of the mod are installed" or "the mod is x but MiG29SMTInstruments.dll is y".** The plugin found more than one
+  `MiG-29SMT_*.nobp` in `BepInEx/plugins`, or a `.nobp` and DLL from different releases. `BepInEx/LogOutput.log` lists the
+  files; keep one `.nobp` and the DLL from the same zip.
+- **The gun runs dry fast.** The GSh-30-1 has 150 rounds, about five and a half seconds of fire. Short bursts.
 - **Kh-29L or KAB-500L miss.** They home on a laser spot: lock the target so the SMT lases it, and keep it locked until impact.
 - **R-27R misses.** It's semi-active: keep the target locked on your radar until impact. The R-77 is fire-and-forget.
 - **Something else.** [Open an issue](https://github.com/IornMan1213/MiG29SMT-NuclearOption/issues/new/choose) with your mod
@@ -103,7 +118,7 @@ mirror settings). **Ctrl+M** folds the mirrors.
 ## Known limitations
 - The flight model was tuned and verified offline; report handling issues with your controls and speed/altitude.
 - Nuclear Option has no supersonic drag rise, so drag is tuned to hit the real top speeds; as a result subsonic climb and
-  acceleration are somewhat below the real jet's.
+  (~215 m/s at sea level) and acceleration are somewhat below the real jet's.
 
 ## Links
 - Source, releases and issues: https://github.com/IornMan1213/MiG29SMT-NuclearOption
