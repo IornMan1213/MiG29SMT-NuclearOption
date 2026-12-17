@@ -584,7 +584,10 @@ def panel_normal(u, yaw=math.radians(WING_YAW), u_hinge=0.2):
 # cockpit wall and up under the glareshield. They were 0.34 wide from 0.04 to PH - 0.03: the radar screen bezel, EGT gauge,
 # caution panel, gear-light plate and cabin gauge hung over their edges and blank space showed around them (user screenshot, v0.9.1).
 # Their outer edge follows the cockpit wall and the canopy glass (the top outer corner would otherwise poke through the canopy).
-U_WING = 0.40
+# They stopped at 0.40, short of the wall, and the outside showed between the dash and the bow foot (the MiG-29 mod's 0.9.2 fix, SMT
+# 0.3.0): now they run out to the wall. The displays on them keep the outline they had (U_DISP).
+U_WING = 0.52
+U_DISP = 0.40
 
 
 def wing_u_out(s, v):
@@ -627,7 +630,8 @@ for k in range(8):
     panel_slab([(-l0, v0), (-0.2, v0), (-0.2, v1), (-l1, v1)])
 # enclosure behind the panel down to the footwell (keeps the nose interior closed)
 eb = [pp(-WING_OUT[-1][0], V_LOW, -0.03, 1), pp(WING_OUT[1][0], V_LOW, -0.03, 1)]
-poly_paint("tub", [(eb[0][0], eb[0][1], eb[0][2]), (eb[1][0], eb[1][1], eb[1][2]), (eb[1][0], FLOOR + 0.25, Z_FRONT), (eb[0][0], FLOOR + 0.25, Z_FRONT)][::-1], "dgrey")
+eb_w = wall_x(FLOOR + 0.25, Z_FRONT)   # its front corners stay inside the nose skin, which is narrower there than the dash
+poly_paint("tub", [(eb[0][0], eb[0][1], eb[0][2]), (eb[1][0], eb[1][1], eb[1][2]), (min(eb[1][0], eb_w), FLOOR + 0.25, Z_FRONT), (max(eb[0][0], -eb_w), FLOOR + 0.25, Z_FRONT)][::-1], "dgrey")
 
 # lower centre pedestal between the pilot's legs
 ped_top = pp(0, V_LOW, 0)
@@ -807,7 +811,7 @@ def inset_poly(poly, d):
 
 
 def corner_display(s, pid):
-    out0 = min(WING_OUT[s][:5]) - 0.004; knee = WING_V[4]; top = WING_OUT[s][8] - 0.016   # in from the wing edge: the bezel stands 16 mm proud, clear of the wall
+    out0 = min(U_DISP, *WING_OUT[s][:5]) - 0.004; knee = WING_V[4]; top = WING_OUT[s][8] - 0.016   # in from the wing edge: the bezel stands 16 mm proud, clear of the wall
     outline = [(0.2, V_LOW), (out0, V_LOW), (out0, knee), (top, PH), (0.2, PH)]           # right wing, counter-clockwise
     def side(poly):
         return poly if s > 0 else [(-u, v) for u, v in reversed(poly)]
@@ -960,23 +964,27 @@ for z0, z1 in zip(deck, deck[1:]):
     for f0, f1 in zip(dxs, dxs[1:]):
         poly_paint("tub", [deck_pt(f0, z0), deck_pt(f1, z0), deck_pt(f1, z1), deck_pt(f0, z1)], "black")
 # dash corner fillers: the side wings' top outer corners are trimmed to clear the canopy, which left a small hole to the sky between
-# the hood end, the wing corner and the cockpit wall (user screenshot, v0.9.1). A black cap joins the wing's outer edge (upper part),
-# the hood end and the wall, kept under the glass.
+# the hood end, the wing corner and the cockpit wall (user screenshot, v0.9.1). A cap in the panel colour joins the wing's outer edge
+# (upper part), the hood end and the wall, kept under the glass.
 for s in (-1, 1):
-    cap = [pp(s * WING_OUT[s][k], WING_V[k], 0.002, 1) for k in range(4, 9)]
+    cap = [pp(s * (WING_OUT[s][k] - 0.006), WING_V[k], 0.0005, 1) for k in range(3, 9)]   # overlaps the wing edge 6 mm: no hairline at the seam
     if s < 0:
         cap = cap[::-1]
     yh = hood_y(0.36) - 0.02
     zw = gs_back
     xw = wall_x(yh, zw) - 0.004
     top = [(s * 0.36, yh, zw), (s * xw, under_glass(s * xw, yh, zw, 0.006), zw)]
-    x4, y4, z4 = pp(s * WING_OUT[s][4], WING_V[4], 0.002, 1)
+    x4, y4, z4 = pp(s * WING_OUT[s][2], WING_V[2], 0.0, 1)   # one step lower than the cap: it runs out into the wing edge, no tab
     low = (s * (wall_x(y4, z4) - 0.004), y4, z4)
     ring = (cap + top + [low]) if s > 0 else ([low] + top[::-1] + cap)
     cx = sum(p[0] for p in ring) / len(ring); cy = sum(p[1] for p in ring) / len(ring); cz = sum(p[2] for p in ring) / len(ring)
+    # both sides, so it is seen from the seat whichever way it winds. The back sheet sits 0.5 mm off: on the same vertices the
+    # export's remove_doubles merged the two and dropped one, and where the one left faced away Unity culled it, so the cap was
+    # missing in game. The whole sheet moves one way, not each triangle along its own normal, which opened hairlines between them.
+    back = (Vector((cx, cy, cz)) - Vector(EYE)).normalized() * 0.0005
     for i in range(len(ring)):
         tri = [(cx, cy, cz), ring[i], ring[(i + 1) % len(ring)]]
-        poly_paint("tub", tri, "black"); poly_paint("tub", tri[::-1], "black")   # both sides: seen from the seat whichever way it winds
+        poly_paint("tub", tri, "turq"); poly_paint("tub", [tuple(Vector(p) + back) for p in tri[::-1]], "turq")
 # dark back wall behind the whole panel: closes the gaps around the folded side panels (the fuselage skin is hidden in the cockpit
 # view, so any gap there looks straight outside)
 Z_BW = 7.37
