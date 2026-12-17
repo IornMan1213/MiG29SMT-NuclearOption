@@ -62,6 +62,9 @@ namespace MiG29SMTTools
             Attach(root, "EjectionSeat", parts["seat"], modelOffset, mat, save, movePivot: false);
             Attach(root, "tacScreen", parts["screen"], modelOffset, null, save, movePivot: false);
             Attach(root, "warningLights", parts["lamps"], modelOffset, null, save, movePivot: false);
+            // 0.35's terrain lamp: the KR-67's, at its own panel's place. The game needs its renderer; without a mesh it shows nothing
+            var terrainLamp = root.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "warningLights_terrain");
+            if (terrainLamp != null) terrainLamp.sharedMesh = null;
             // the plugin-drawn screens (MiG29SMTInstruments ScreenDriver): left MFD flight display (pfd), right MFD radar warning, engines
             // and cautions (eng), centre MFD stores page (sms), standby display (stby), UFCP window (ufc); dark screens without the plugin
             var switchedOff = CustomHidden();
