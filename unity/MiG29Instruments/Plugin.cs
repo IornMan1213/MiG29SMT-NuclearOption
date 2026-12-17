@@ -58,6 +58,8 @@ namespace MiG29SMTInstruments
             TryPatch(harmony, typeof(FxEngineFail), "engine smoke position"); TryPatch(harmony, typeof(FxFragments), "break-up effect position");
             TryPatch(harmony, typeof(TankRelease), "drop tank release");   // a dropped tank leaves with its full mass on the pylon (Stores.cs)
             TryPatch(harmony, typeof(BlastAim), "missile blast aim points");   // blast lines aimed deeper into the MiG's parts (BlastAim.cs)
+            TryPatch(harmony, typeof(NoBootScreen), "HUD start-up screen");
+            TryPatch(harmony, typeof(StiffJoints), "stiff joints");   // 0.35 took our joint setting for its wing flex (ColdFront.cs)
             PanelLighting = Config.Bind("Cockpit", "Night panel lighting", 1f,
                 new BepInEx.Configuration.ConfigDescription("Brightness of the cockpit flood lights at night (0 = off)", new BepInEx.Configuration.AcceptableValueRange<float>(0f, 4f)));
             JettisonKey = Config.Bind("Drop tanks", "Jettison key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.J, KeyCode.LeftControl),
@@ -139,13 +141,13 @@ namespace MiG29SMTInstruments
                         var ac = hud.aircraft; var fwd = ((Component)ac.cockpit).transform.forward;
                         fwd.y = 0f; fwd.Normalize();
                         // every rigidbody of the aircraft (parts, wheels, pilot...), moved together so no joint stretches
-                        foreach (var rb in UnityEngine.Object.FindObjectsOfType<Rigidbody>())
+                        foreach (var rb in UnityEngine.Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None))
                         {
                             var up = rb.GetComponentInParent<UnitPart>();
                             var unit = up != null ? up.parentUnit : rb.GetComponentInParent<Unit>();
                             if (unit != ac) continue;
                             rb.transform.position += Vector3.up * 1500f; rb.position = rb.transform.position;
-                            rb.velocity = fwd * 220f; rb.angularVelocity = Vector3.zero;
+                            rb.linearVelocity = fwd * 220f; rb.angularVelocity = Vector3.zero;
                         }
                         // the pilot and aircraft compute g from the velocity change: tell them we were already flying, or the jump kills the pilot
                         var vp = typeof(Pilot).GetField("velocityPrev", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
@@ -161,7 +163,7 @@ namespace MiG29SMTInstruments
                 try
                 {
                     bool any = false;
-                    foreach (var a in UnityEngine.Object.FindObjectsOfType<Aircraft>())
+                    foreach (var a in UnityEngine.Object.FindObjectsByType<Aircraft>(FindObjectsSortMode.None))
                         if (((Unit)a).definition != null && ((Unit)a).definition.jsonKey == MiG29Key)
                         {
                             any = true;
@@ -389,7 +391,7 @@ namespace MiG29SMTInstruments
             st.altM = ac.GlobalPosition().y;
             st.mach = speed / Mathf.Max(LevelInfo.GetSpeedOfSound(st.altM), 1f);
             var rb = ac.CockpitRB();
-            var vel = rb != null ? rb.velocity : Vector3.zero;
+            var vel = rb != null ? rb.linearVelocity : Vector3.zero;
             st.vsMs = vel.y;
             var cock = ac.cockpit != null ? ((Component)ac.cockpit).transform : transform;
             var vl = cock.InverseTransformDirection(vel);
@@ -526,7 +528,13 @@ namespace MiG29SMTInstruments
                 if (wi == null) continue;
                 st.stations.Add((string.IsNullOrEmpty(wi.shortName) ? wi.weaponName : wi.shortName, ws.Ammo, ws.FullAmmo, wm != null && wm.currentWeaponStation == ws));
             }
-            if (Time.time >= nextCmScan) { nextCmScan = Time.time + 2f; cmCache = ac.GetComponentsInChildren<Countermeasure>(); }
+            // through every part: in flight a wing part is its own physics root, so a pod on it is not under the aircraft (looked for only
+            // there, the wingtip pods' flares and chaff were missing from the page and from the CMS lamp)
+            if (Time.time >= nextCmScan)
+            {
+                nextCmScan = Time.time + 2f;
+                cmCache = MiGParts.Roots(ac).SelectMany(r => r.GetComponentsInChildren<Countermeasure>(true)).Distinct().ToArray();
+            }
             st.countermeasures.Clear();
             foreach (var cm in cmCache)
             {

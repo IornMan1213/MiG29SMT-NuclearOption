@@ -2,7 +2,7 @@
   <!-- BepInEx 5 plugin that makes the MiG-29's cockpit instruments work. Builds against the installed game (GameDir);
        no game files are committed. dotnet build -c Release -->
   <PropertyGroup>
-    <TargetFramework>net472</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>   <!-- as Unity 6 and Blueprinter: its modules use ReadOnlySpan, which net472 does not have -->
     <AssemblyName>MiG29SMTInstruments</AssemblyName>
     <RootNamespace>MiG29SMTInstruments</RootNamespace>
     <LangVersion>latest</LangVersion>
@@ -12,6 +12,8 @@
     <Managed>$(GameDir)/NuclearOption_Data/Managed</Managed>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>   <!-- the game and the SDK each bring a System.IO.Compression: either will do, nothing here uses it -->
     <DebugType>none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
@@ -37,14 +39,11 @@
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Managed)/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Managed)/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Mirage"><HintPath>$(Managed)/Mirage.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="netstandard"><HintPath>$(Managed)/netstandard.dll</HintPath><Private>false</Private></Reference>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <!-- DOORMAN's card for this plugin (mod/doorman, its guide's option 1: embedded, so the DLL carries it); the .nobp's card ships
        beside it in the release zip (build_mig29.ps1) -->
   <ItemGroup>
     <EmbeddedResource Include="../../mod/doorman/plugin.doorman.json" LogicalName="doorman.json" />
+    <EmbeddedResource Include="../../docs/img/smt_preview.jpg" LogicalName="preview.jpg" />
   </ItemGroup>
 </Project>

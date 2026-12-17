@@ -3,6 +3,7 @@
   "name": "MiG-29SMT: cockpit and systems",
   "author": "IornMan1213",
   "description": "The MiG-29SMT mod's plugin: the glass cockpit's three colour displays and up-front control panel, radar warning, drop tanks, the Cobra key, folding mirrors (they reflect with NO Mirrors), Cockpit Editor setups, bullet holes and an install check. It comes with the MiG-29SMT .nobp in the same download.",
+  "image": "preview.jpg",
   "links": [
     {
       "label": "GitHub",
@@ -14,7 +15,7 @@
       "plugin": "com.nikkorap.blueprinter",
       "name": "Blueprinter",
       "repository": "nikkorap/NOBlueprinter-Releases",
-      "minimumVersion": "2.1.1"
+      "minimumVersion": "2.2.0"
     }
   ],
   "update": {

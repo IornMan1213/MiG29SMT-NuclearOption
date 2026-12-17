@@ -9,14 +9,14 @@ damage model and rear-view mirrors that reflect with the [NO Mirrors](https://gi
 
 [![Latest release](https://img.shields.io/github/v/release/IornMan1213/MiG29SMT-NuclearOption?include_prereleases&label=release)](https://github.com/IornMan1213/MiG29SMT-NuclearOption/releases)
 [![Licence: code MIT, model CC BY-NC-SA 4.0](https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY--NC--SA%204.0-blue)](#licence)
-[![Nuclear Option + Blueprinter](https://img.shields.io/badge/Nuclear%20Option-Blueprinter%202.1.1%2B-red)](https://github.com/nikkorap/NOBlueprinter-Releases)
+[![Nuclear Option + Blueprinter](https://img.shields.io/badge/Nuclear%20Option-Blueprinter%202.2.0%2B-red)](https://github.com/nikkorap/NOBlueprinter-Releases)
 ![GitHub Downloads (all assets, latest release)](https://img.shields.io/github/downloads/IornMan1213/MiG29SMT-NuclearOption/latest/total?style=flat&link=https%3A%2F%2Fgithub.com%2FIornMan1213%2FMiG29SMT-NuclearOption%2Freleases%2Flatest)
 
 **[Releases](https://github.com/IornMan1213/MiG29SMT-NuclearOption/releases) · [Report an issue](https://github.com/IornMan1213/MiG29SMT-NuclearOption/issues/new/choose) · [MiG-29 Fulcrum mod](https://github.com/IornMan1213/MiG29-NuclearOption)**
 
 ## Install (players)
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx) into the Nuclear Option folder.
-2. Install [Blueprinter](https://github.com/nikkorap/NOBlueprinter-Releases) 2.1.1 or newer into `BepInEx/plugins`.
+2. Install [Blueprinter](https://github.com/nikkorap/NOBlueprinter-Releases) 2.2.0 or newer into `BepInEx/plugins`.
 3. Install it with a mod manager that uses [NOMNOM](https://github.com/KopterBuzz/NOMNOM) (e.g. NOMM; it is listed as
    **MiG-29SMT**), or by hand: download `MiG-29SMT-Mod_x.y.z.zip` from the newest
    [release](https://github.com/IornMan1213/MiG29SMT-NuclearOption/releases) and put the files from it in
@@ -66,7 +66,7 @@ MiG-29 Fulcrum and the MiG-29SMT).
 | `tools/` | The headless build (`build_mig29.ps1`), the offline flight-model simulator (`fm_sim.py` + `fm_config.json`), the procedural missile, launcher and drop-tank generator (`missile_gen.py`), and the cockpit texture generator (`cockpit_atlas.py`: gauge faces, switch panels, caution lights) |
 | `blender/` | The model export (`export_mig29.py`), the procedural cockpit (`cockpit_build.py`, fitted to the airframe), the loading-screen and showcase renders, and the measurement scripts used while fitting parts |
 | `assets/loading/` | Loading screens (model renders over game terrain) |
-| `cockpit/` | The cockpit editor's layout, decals, screens and MFD pages, applied by the build |
+| `cockpit/` | Optional, not in the repository: your own Cockpit Editor layout, decals, screens and MFD pages. The build applies them when the folder is there |
 | `docs/` | The GitHub Pages project site |
 | `CHANGELOG.md` | What changed in each version |
 | `DEVLOG.md` | The development journal, including the game internals the build relies on |

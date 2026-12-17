@@ -7,8 +7,28 @@ from the MiG-29 Fulcrum mod's Update 9.5. The spine tank also holds its fuel now
 **Multiplayer:** the damage parts changed, so players on this version and on SMT 0.2.2 cannot fly together. Everyone in a server
 needs the same version.
 
+**Nuclear Option 0.35 (Cold Front).** Needs game version 0.35 and Blueprinter 2.2.0 or newer. Older versions of this mod do not work
+on 0.35, and this one does not work on 0.34.
+
+- **Engines and sound.** The game rebuilt its jet sounds. The MiG's engines, afterburners and the air rushing past now use them,
+  and no longer throw errors on every frame.
+- **Loadouts.** The game has a new loadout format; the hangar presets and the default loadout are filled in again.
+- **Heat-seeking missiles.** The R-73, R-27T and R-60M keep their resistance to flares, and like the game's own missile they now get
+  harder to decoy from 5 seconds after launch. Their fuse is a little less exact at very high closing speeds, as the game's is.
+- **The 3D HUD.** "Hide flight HUD" also works on the game's new 3D HUD, and the KR-67's extra readouts on it are there.
+- **Damage and effects.** Bullet hits, the gun's hits on the ground and on concrete, a dropped tank's impact and the inner canopy
+  glass use the effects and materials that replaced the old ones.
+- **Terrain warning.** The spoken warning works. The cockpit has no lamp for it yet.
+- **The gun no longer goes with the nose cone.** It sat in the cockpit section but was attached to the nose cone, so losing only the
+  nose cone stopped it firing.
 - **Loading screens of the SMT.** The four loading screens showed the 9.12; they now show the SMT in flight, in its BDF
-  liveries. Its card in DOORMAN's mod list has a picture too.
+  liveries. Its card in DOORMAN's mod list has a picture too, and so has the plugin's.
+- **Dash corners closed.** The outside showed through a gap at each end of the dash, between the instrument panel and the foot of
+  the windscreen frame. The side panels now run out to the cockpit walls and the corners are filled in panel colour. The displays
+  are unchanged.
+- **The stores page counts what hangs on the wings.** Flares and chaff in the wingtip pods were missing from the centre display's
+  countermeasure list, and the CMS key on the up-front control panel lit for the jet's own dispensers running low even with full
+  pods. Both now count everything on board.
 - **The dorsal spine tank holds fuel.** The SMT carries 4,460 kg of internal fuel, as its description always said; until now the
   build filled its tanks to the 9.12's 3,690 kg. The extra 770 kg sits in the fuselage tanks under the raised spine. Range and
   endurance grow by about a fifth; with full internal fuel the jet is a little heavier, so it turns and climbs a little less until
