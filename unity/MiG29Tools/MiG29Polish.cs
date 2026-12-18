@@ -491,11 +491,16 @@ namespace MiG29SMTTools
             {
                 ("BDF Steel 41", Livery("MiG29_livery_bdf_steel", ImportColor("mig29_basecolor_bdf_steel.png"), new Color32(160, 174, 190, 255))),
                 ("BDF Digital 68", Livery("MiG29_livery_bdf_digital", ImportColor("mig29_basecolor_bdf_digital.png"), new Color32(150, 164, 178, 255))),
+                // worn versions (tools/livery_weather.py): frontline dirt, exhaust soot and gun gas
+                ("BDF Steel 41 Worn", Livery("MiG29_livery_bdf_steel_worn", ImportColor("mig29_basecolor_bdf_steel_worn.png"), new Color32(160, 174, 190, 255))),
+                ("BDF Digital 68 Worn", Livery("MiG29_livery_bdf_digital_worn", ImportColor("mig29_basecolor_bdf_digital_worn.png"), new Color32(150, 164, 178, 255))),
             };
             var palaOnly = new List<(string, string)>
             {
                 ("PALA Digital Sand 402", Livery("MiG29_livery_pala_sand", ImportColor("mig29_basecolor_pala_sand.png"), new Color32(208, 188, 148, 255))),
                 ("PALA Ash 427", Livery("MiG29_livery_pala_ash", ImportColor("mig29_basecolor_pala_ash.png"), new Color32(170, 170, 166, 255))),
+                ("PALA Digital Sand 402 Worn", Livery("MiG29_livery_pala_sand_worn", ImportColor("mig29_basecolor_pala_sand_worn.png"), new Color32(208, 188, 148, 255))),
+                ("PALA Ash 427 Worn", Livery("MiG29_livery_pala_ash_worn", ImportColor("mig29_basecolor_pala_ash_worn.png"), new Color32(170, 170, 166, 255))),
             };
             string FactionName(UnityEngine.Object f) => f == null ? "" : new SerializedObject(f).FindProperty("factionName")?.stringValue ?? "";
             List<(string, string)> TeamSchemes(UnityEngine.Object f) =>
@@ -503,7 +508,11 @@ namespace MiG29SMTTools
             List<(string, string)> Order(UnityEngine.Object f)
             {
                 var order = TeamSchemes(f).ToList();
-                if (order.Count == 0) order.Add(("SMT Grey", grey));
+                if (order.Count == 0)
+                {
+                    order.Add(("SMT Grey", grey));
+                    order.Add(("SMT Grey Worn", Livery("MiG29_livery_worn", ImportColor("mig29_basecolor_worn.png"), new Color32(170, 178, 178, 255))));
+                }
                 if (custom != null) order.Add(("SMT Custom", custom));
                 return order;
             }
