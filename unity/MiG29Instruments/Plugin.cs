@@ -30,6 +30,8 @@ namespace MiG29SMTInstruments
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> CobraKey;
         internal static BepInEx.Configuration.ConfigEntry<float> CobraSeconds;
         internal static BepInEx.Configuration.ConfigEntry<bool> CobraSound;
+        internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> LeftMfdKey, RightMfdKey;
+        internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn;
         internal static BepInEx.Configuration.ConfigEntry<bool> R27RCue;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> FlaresKey, ChaffKey;
         internal static BepInEx.Configuration.ConfigEntry<string> ChaffProgramme;
@@ -60,6 +62,7 @@ namespace MiG29SMTInstruments
             TryPatch(harmony, typeof(BlastAim), "missile blast aim points");   // blast lines aimed deeper into the MiG's parts (BlastAim.cs)
             TryPatch(harmony, typeof(NoBootScreen), "HUD start-up screen");
             TryPatch(harmony, typeof(StiffJoints), "stiff joints");   // 0.35 took our joint setting for its wing flex (ColdFront.cs)
+            TryPatch(harmony, typeof(StartUpText), "start-up text");   // SmtExtras.cs
             PanelLighting = Config.Bind("Cockpit", "Night panel lighting", 1f,
                 new BepInEx.Configuration.ConfigDescription("Brightness of the cockpit flood lights at night (0 = off)", new BepInEx.Configuration.AcceptableValueRange<float>(0f, 4f)));
             JettisonKey = Config.Bind("Drop tanks", "Jettison key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.J, KeyCode.LeftControl),
@@ -96,6 +99,22 @@ namespace MiG29SMTInstruments
             CobraSound = Config.Bind("Flight", "Cobra sound", true, "A short tone when the limiters go off and when they come back on");
             R27RCue = Config.Bind("Weapons", "R-27R lock cue", true,
                 "While an R-27R you fired is guiding, a line under the crosshair says to hold the lock, with the time to impact; it says so when the lock is lost");
+            LeftMfdKey = Config.Bind("Cockpit", "Left MFD page key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.LeftBracket, KeyCode.LeftControl),
+                "Steps the left screen through its pages: flight display, RADAR (contacts by bearing and range) and MAP (threats round the jet). " + Hotkeys.JoystickHelp);
+            RightMfdKey = Config.Bind("Cockpit", "Right MFD page key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.RightBracket, KeyCode.LeftControl),
+                "Steps the right screen through its pages: engines and warner, ENG FUEL (engines and fuel in detail) and DAMAGE (every part's health). " + Hotkeys.JoystickHelp);
+            const string tvHelp = "Optional, unbound by default: the TV seeker screen works without it (it follows the selected target). With Taiga Arsenal's Kh-29T or KAB-500Kr. ";
+            TvSeeker.SlewUp = Config.Bind("TV weapons", "Slew up key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker up while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.SlewDown = Config.Bind("TV weapons", "Slew down key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker down while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.SlewLeft = Config.Bind("TV weapons", "Slew left key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker left while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.SlewRight = Config.Bind("TV weapons", "Slew right key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker right while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.LockKey = Config.Bind("TV weapons", "Lock key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Locks (selects as the target) what is under the TV crosshair, or the ground point there. " + Hotkeys.JoystickHelp);
+            TvSeeker.ZoomKey = Config.Bind("TV weapons", "Zoom key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Switches the TV seeker between its wide (12 deg) and narrow (3 deg) view. " + Hotkeys.JoystickHelp);
+            TvSeeker.ModeKey = Config.Bind("TV weapons", "Mode key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Steps the seeker picture through TV, IR white-hot and IR black-hot (it picks IR on its own after dark). " + Hotkeys.JoystickHelp);
+            OwnStartUp = Config.Bind("Cockpit", "SMT start-up text", true,
+                "On a cold start on the ground, the centre display runs the SMT's own self-test (displays, mission computer, Zhuk-ME, stores, jammer) instead of the game's");
+            R77CueOn = Config.Bind("Weapons", "R-77 active cue", true,
+                "While an R-77 you fired still flies on the datalink, a line under the crosshair says to keep the radar on, with the time until its own radar takes over; then it says you are free to turn");
             InstallCheck.Run();
             BlueprinterState.Hook("MiG-29SMT mod", new[] { ("mig29smt_Fulcrum", "MiG-29SMT") }, true);
             CockpitSetups.Init(Config);   // cockpit setups (.cpit) in the Cockpits folder
@@ -110,6 +129,8 @@ namespace MiG29SMTInstruments
             go.AddComponent<ChaffDriver>();   // chaff programmes and clouds (Chaff.cs)
             go.AddComponent<CmKeys>();   // the optional flare / chaff keys
             go.AddComponent<R27RCue>();
+            go.AddComponent<TvSeeker>();
+            go.AddComponent<R77Cue>();   // SmtExtras.cs   // Taiga's TV-guided weapons: the seeker's picture on the centre MFD (TvSeeker.cs)
             Log.LogInfo("MiG-29 instruments ready");
         }
     }

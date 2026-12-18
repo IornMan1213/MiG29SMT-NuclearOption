@@ -15,7 +15,7 @@ namespace MiG29SMTInstruments
     // material. Visual only, player's aircraft only (reads the InstrumentDriver's FlightState).
     public class ScreenDriver : MonoBehaviour
     {
-        class Screen { public string name; public Canvas c; public Texture2D tex; public Action<Canvas, FlightState> draw; public float rate, due; }
+        class Screen { public string name; public Canvas c; public Texture2D tex; public Action<Canvas, FlightState> draw; public float rate, due; public Action<Canvas, FlightState>[] pages; public int page; }
 
         InstrumentDriver driver;
         readonly List<Screen> screens = new List<Screen>();
@@ -79,6 +79,8 @@ namespace MiG29SMTInstruments
                 if (!found.TryGetValue(name, out var r)) continue;
                 var dr = draw; float rt = rate;
                 if (assigned.TryGetValue(name, out var key)) { var cd = CustomDraw(key, out var crt); if (cd != null) { dr = cd; rt = crt; } }
+                // the centre MFD shows the TV seeker's picture while a TV weapon is selected or flying (TvSeeker)
+                if (name == "sms") { var page = dr; dr = (cv, fs) => (TvSeeker.Active ? Pages.Tv : page)(cv, fs); }
                 density[name] = sd.Add(name, r, baseMat, _ => width, rt, dr);
             }
             // custom screens from the cockpit editor (MiG29_ck_cs_<id>__<page>): any page on a screen of any size, at the same pixel
@@ -111,6 +113,13 @@ namespace MiG29SMTInstruments
                 var pg = pages[pi];
                 float ppm = density.TryGetValue(page, out var d) && d > 0f ? d : 2000f;
                 sd.Add(kv.Key, kv.Value, baseMat, w => Mathf.Clamp(Mathf.RoundToInt(ppm * w), 64, 768), pg.rate, pg.draw);
+            }
+            // the two big MFDs page through more displays with the MFD page keys (Pages2.cs), unless a custom page was put on them
+            foreach (var sc in sd.screens)
+            {
+                if (sc.name == "pfd" && sc.draw == (Action<Canvas, FlightState>)Pages.Pfd) sc.pages = new Action<Canvas, FlightState>[] { Pages.Pfd, Pages.Radar, Pages.Map };
+                if (sc.name == "eng" && sc.draw == (Action<Canvas, FlightState>)Pages.Eng) sc.pages = new Action<Canvas, FlightState>[] { Pages.Eng, Pages.EngFuel, Pages.Damage };
+                if (sc.pages != null) { int keep = sc.name == "pfd" ? leftPage : rightPage; sc.page = keep % sc.pages.Length; sc.draw = sc.pages[sc.page]; }
             }
             MiG29InstrumentsPlugin.Log.LogInfo($"MiG-29SMT screens: {string.Join(", ", sd.screens.ConvertAll(s => $"{s.name} {s.c.W}x{s.c.H}"))}");
             return sd.screens.Count > 0;
@@ -211,13 +220,27 @@ namespace MiG29SMTInstruments
             return cams == null || cams.currentState == null || cams.currentState == cams.cockpitState;
         }
 
+        static int leftPage, rightPage;   // kept across cockpit-setup rebuilds and respawns
+
+        void Update()
+        {
+            bool left = Hotkeys.Down(MiG29InstrumentsPlugin.LeftMfdKey), right = Hotkeys.Down(MiG29InstrumentsPlugin.RightMfdKey);
+            if (!left && !right) return;
+            foreach (var sc in screens)
+            {
+                if (sc.pages == null || !(sc.name == "pfd" ? left : sc.name == "eng" && right)) continue;
+                sc.page = (sc.page + 1) % sc.pages.Length; sc.draw = sc.pages[sc.page]; sc.due = 0f;
+                if (sc.name == "pfd") leftPage = sc.page; else rightPage = sc.page;
+            }
+        }
+
         void LateUpdate()
         {
             if (driver == null || screens.Count == 0 || !InCockpitView()) return;
             Screen s = null;                                               // at most one screen per frame: the most overdue
             foreach (var x in screens) if (Time.unscaledTime >= x.due && (s == null || x.due < s.due)) s = x;
             if (s == null) return;
-            s.due = Time.unscaledTime + 1f / s.rate;
+            s.due = Time.unscaledTime + 1f / (s.name == "sms" && TvSeeker.Active ? 12f : s.rate);   // the TV picture faster
             try { s.c.Clip(0, 0, s.c.W, s.c.H); s.draw(s.c, driver.State); s.tex.SetPixels32(s.c.px); s.tex.Apply(true); }
             catch (Exception e) { MiG29InstrumentsPlugin.Log.LogError($"screen {s.name}: {e}"); screens.Remove(s); }
         }
