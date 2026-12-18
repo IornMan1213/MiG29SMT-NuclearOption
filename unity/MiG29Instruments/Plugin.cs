@@ -33,7 +33,8 @@ namespace MiG29SMTInstruments
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> LeftMfdKey, RightMfdKey;
         internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn;
         internal static BepInEx.Configuration.ConfigEntry<bool> R27RCue;
-        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout;
+        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, BeamCue, Gunsight, Ccip;
+        internal static BepInEx.Configuration.ConfigEntry<float> SpoVolume;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> FlaresKey, ChaffKey;
         internal static BepInEx.Configuration.ConfigEntry<string> ChaffProgramme;
 
@@ -121,6 +122,16 @@ namespace MiG29SMTInstruments
                 "Under the fuel gauge on the HUD: how long your fuel (internal and drop tanks) lasts at the present burn, in minutes and seconds");
             TankFuelReadout = Config.Bind("HUD", "Drop tank fuel readout", true,
                 "While drop tanks hang, the HUD shows the fuel left in them, and TANKS EMPTY once they are dry and worth dropping");
+            SpoVolume = Config.Bind("Cockpit", "SPO-15 sound volume", 0.5f,
+                new BepInEx.Configuration.ConfigDescription("Volume of the SPO-15 radar warning tones (a chirp for a new radar, a beep while locked, a warble for a missile) and the beam cue's tone; 0 = silent",
+                    new BepInEx.Configuration.AcceptableValueRange<float>(0f, 1f)));
+            BeamCue = Config.Bind("Countermeasures", "Beam cue", true,
+                "While a radar missile is tracking you and you fly within 15 degrees of side-on to it, the HUD says BEAM: chaff works now");
+            Gunsight = Config.Bind("Weapons", "Gunsight", true,
+                "With the gun selected and a target in your list within 2.5 km, a ring shows where to put the target so a burst fired now meets it");
+            Ccip = Config.Bind("Weapons", "Bombing and rocket cue", true,
+                "With an unguided bomb or rocket selected (FAB, OFAB, ODAB, BetAB, ZAB, RBK, PBK, KMGU, S-5, S-8, S-13, S-24, S-25), " +
+                "a mark on the ground where it lands if released now. Close, not exact");
             InstallCheck.Run();
             BlueprinterState.Hook("MiG-29SMT mod", new[] { ("mig29smt_Fulcrum", "MiG-29SMT") }, true);
             CockpitSetups.Init(Config);   // cockpit setups (.cpit) in the Cockpits folder
@@ -138,6 +149,8 @@ namespace MiG29SMTInstruments
             go.AddComponent<TvSeeker>();
             go.AddComponent<R77Cue>();   // SmtExtras.cs   // Taiga's TV-guided weapons: the seeker's picture on the centre MFD (TvSeeker.cs)
             go.AddComponent<HudFlat>();   // the MiG's HUD readouts on the flat HUD (HudApps.cs)
+            go.AddComponent<Threats>();
+            go.AddComponent<AimCues>();   // gunsight and bombing cue (AimCues.cs)   // SPO-15 tones and the beam cue (Threats.cs)   // the MiG's HUD readouts on the flat HUD (HudApps.cs)
             Log.LogInfo("MiG-29 instruments ready");
         }
     }
@@ -254,6 +267,8 @@ namespace MiG29SMTInstruments
         readonly Dictionary<string, Renderer> lamps = new Dictionary<string, Renderer>();
         readonly HashSet<string> litNow = new HashSet<string>();
         readonly FlightState st = new FlightState();
+        // the player's MiG's latest state, for the SPO-15 tones (Threats.cs)
+        internal static FlightState Current; internal static Aircraft CurrentFor;
         List<IEngine> engines = new List<IEngine>();
         readonly bool[] damaged = new bool[2];
         readonly List<(Unit emitter, float time, float power, bool target)> radar = new List<(Unit, float, float, bool)>();
@@ -600,6 +615,7 @@ namespace MiG29SMTInstruments
             }
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             Sample(dt);
+            Current = st; CurrentFor = ac;
             foreach (var n in needles)
             {
                 float target = n.f(st);
