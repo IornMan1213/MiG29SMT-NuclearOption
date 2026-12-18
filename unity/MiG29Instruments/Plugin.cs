@@ -34,6 +34,7 @@ namespace MiG29SMTInstruments
         internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn;
         internal static BepInEx.Configuration.ConfigEntry<bool> R27RCue;
         internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, BeamCue, Gunsight, Ccip, Irst, SmokeTrail, ShockDiamonds, EngineSpread, Louvres, ParkedKit;
+        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, OwnStartUp, StartUpRussian, BeamCue, Gunsight, Ccip, Irst, SmokeTrail, ShockDiamonds, EngineSpread, Louvres, ParkedKit, RussianText;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> HelmetSightKey;
         internal static BepInEx.Configuration.ConfigEntry<float> SpoVolume;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> FlaresKey, ChaffKey;
@@ -67,6 +68,8 @@ namespace MiG29SMTInstruments
             TryPatch(harmony, typeof(StiffJoints), "stiff joints");   // 0.35 took our joint setting for its wing flex (ColdFront.cs)
             TryPatch(harmony, typeof(StartUpText), "start-up text");   // SmtExtras.cs
             TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts");   // HudApps.cs
+            TryPatch(harmony, typeof(Russian.RussianTips), "Russian tips");
+            TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts"); TryPatch(harmony, typeof(StartUpText), "start-up text");   // HudApps.cs
             PanelLighting = Config.Bind("Cockpit", "Night panel lighting", 1f,
                 new BepInEx.Configuration.ConfigDescription("Brightness of the cockpit flood lights at night (0 = off)", new BepInEx.Configuration.AcceptableValueRange<float>(0f, 4f)));
             JettisonKey = Config.Bind("Drop tanks", "Jettison key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.J, KeyCode.LeftControl),
@@ -150,6 +153,8 @@ namespace MiG29SMTInstruments
                 "The louvres on top of the wing root extensions open whenever the intake doors close on the ground, and shut at take-off. Takes effect on the next spawn");
             ParkedKit = Config.Bind("Looks", "Ladder and covers when parked", true,
                 "Parked with the engines off: the boarding ladder, red intake covers, nozzle covers and their remove-before-flight streamers. Gone as soon as an engine turns");
+            RussianText = Config.Bind("Cockpit", "Russian text", false,
+                "The MiG's encyclopedia description and loading-screen tips in Russian (from the next game start). The game's fonts may not show Cyrillic letters");
             InstallCheck.Run();
             BlueprinterState.Hook("MiG-29SMT mod", new[] { ("mig29smt_Fulcrum", "MiG-29SMT") }, true);
             CockpitSetups.Init(Config);   // cockpit setups (.cpit) in the Cockpits folder

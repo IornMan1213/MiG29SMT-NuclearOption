@@ -60,6 +60,7 @@ namespace MiG29SMTInstruments
             var jet = def.unitPrefab; var kr = stock.unitPrefab;
             Step("loadouts", () => FillLoadouts(def.aircraftParameters, stock.aircraftParameters));
             Step("Taiga presets", () => AddTaigaLoadouts(def.aircraftParameters));
+            Step("Russian text", () => Russian.ApplyDescription(def));
             Step("joints", () => RigidJoints(jet));
             Step("airflow sounds", () => AirflowSounds(jet.GetComponent<Aircraft>(), kr.GetComponent<Aircraft>()));
             Step("engine sounds", () => Pair<Turbojet>(jet, kr, EngineSounds));
