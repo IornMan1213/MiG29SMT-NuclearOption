@@ -33,6 +33,7 @@ namespace MiG29SMTInstruments
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> LeftMfdKey, RightMfdKey;
         internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn;
         internal static BepInEx.Configuration.ConfigEntry<bool> R27RCue;
+        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> FlaresKey, ChaffKey;
         internal static BepInEx.Configuration.ConfigEntry<string> ChaffProgramme;
 
@@ -63,6 +64,7 @@ namespace MiG29SMTInstruments
             TryPatch(harmony, typeof(NoBootScreen), "HUD start-up screen");
             TryPatch(harmony, typeof(StiffJoints), "stiff joints");   // 0.35 took our joint setting for its wing flex (ColdFront.cs)
             TryPatch(harmony, typeof(StartUpText), "start-up text");   // SmtExtras.cs
+            TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts");   // HudApps.cs
             PanelLighting = Config.Bind("Cockpit", "Night panel lighting", 1f,
                 new BepInEx.Configuration.ConfigDescription("Brightness of the cockpit flood lights at night (0 = off)", new BepInEx.Configuration.AcceptableValueRange<float>(0f, 4f)));
             JettisonKey = Config.Bind("Drop tanks", "Jettison key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.J, KeyCode.LeftControl),
@@ -115,6 +117,10 @@ namespace MiG29SMTInstruments
                 "On a cold start on the ground, the centre display runs the SMT's own self-test (displays, mission computer, Zhuk-ME, stores, jammer) instead of the game's");
             R77CueOn = Config.Bind("Weapons", "R-77 active cue", true,
                 "While an R-77 you fired still flies on the datalink, a line under the crosshair says to keep the radar on, with the time until its own radar takes over; then it says you are free to turn");
+            FuelTimeReadout = Config.Bind("HUD", "Fuel time readout", true,
+                "Under the fuel gauge on the HUD: how long your fuel (internal and drop tanks) lasts at the present burn, in minutes and seconds");
+            TankFuelReadout = Config.Bind("HUD", "Drop tank fuel readout", true,
+                "While drop tanks hang, the HUD shows the fuel left in them, and TANKS EMPTY once they are dry and worth dropping");
             InstallCheck.Run();
             BlueprinterState.Hook("MiG-29SMT mod", new[] { ("mig29smt_Fulcrum", "MiG-29SMT") }, true);
             CockpitSetups.Init(Config);   // cockpit setups (.cpit) in the Cockpits folder
@@ -131,6 +137,7 @@ namespace MiG29SMTInstruments
             go.AddComponent<R27RCue>();
             go.AddComponent<TvSeeker>();
             go.AddComponent<R77Cue>();   // SmtExtras.cs   // Taiga's TV-guided weapons: the seeker's picture on the centre MFD (TvSeeker.cs)
+            go.AddComponent<HudFlat>();   // the MiG's HUD readouts on the flat HUD (HudApps.cs)
             Log.LogInfo("MiG-29 instruments ready");
         }
     }
