@@ -25,6 +25,8 @@ on 0.35, and this one does not work on 0.34.
 - **Terrain warning.** The spoken "terrain" warning works.
 - **The gun no longer goes with the nose cone.** It sat in the cockpit section but was attached to the nose cone, so losing only the
   nose cone stopped it firing.
+- **A clean nose gear well.** The model's own well walls sat on the bay walls added later, and the two flickered over each
+  other: patches of the paint scheme over the bay panels. The old walls are gone.
 - **Loading screens of the SMT.** The four loading screens showed the 9.12; they now show the SMT in flight, in its BDF
   liveries. Its card in DOORMAN's mod list has a picture too, and so has the plugin's.
 - **Dash corners closed.** The outside showed through a gap at each end of the dash, between the instrument panel and the foot of
