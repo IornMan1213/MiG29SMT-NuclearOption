@@ -66,6 +66,7 @@ namespace MiG29SMTInstruments
             TryPatch(harmony, typeof(NoBootScreen), "HUD start-up screen");
             TryPatch(harmony, typeof(StiffJoints), "stiff joints");   // 0.35 took our joint setting for its wing flex (ColdFront.cs)
             TryPatch(harmony, typeof(StartUpText), "start-up text");   // SmtExtras.cs
+            TryPatch(harmony, typeof(SmtBoot), "start-up on the MFDs");   // BootPages.cs
             TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts");   // HudApps.cs
             TryPatch(harmony, typeof(Russian.RussianTips), "Russian tips");
             TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts"); TryPatch(harmony, typeof(StartUpText), "start-up text");   // HudApps.cs
@@ -118,7 +119,7 @@ namespace MiG29SMTInstruments
             TvSeeker.ZoomKey = Config.Bind("TV weapons", "Zoom key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Switches the TV seeker between its wide (12 deg) and narrow (3 deg) view. " + Hotkeys.JoystickHelp);
             TvSeeker.ModeKey = Config.Bind("TV weapons", "Mode key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Steps the seeker picture through TV, IR white-hot and IR black-hot (it picks IR on its own after dark). " + Hotkeys.JoystickHelp);
             OwnStartUp = Config.Bind("Cockpit", "SMT start-up text", true,
-                "On a cold start on the ground, the centre display runs the SMT's own self-test (displays, mission computer, Zhuk-ME, stores, jammer) instead of the game's");
+                "On a cold start on the ground, the SMT's own self-test instead of the game's: the text on the tactical display, and each of the three big screens runs its own checks (flight systems, stores and sensors, engines)");
             R77CueOn = Config.Bind("Weapons", "R-77 active cue", true,
                 "While an R-77 you fired still flies on the datalink, a line under the crosshair says to keep the radar on, with the time until its own radar takes over; then it says you are free to turn");
             FuelTimeReadout = Config.Bind("HUD", "Fuel time readout", true,

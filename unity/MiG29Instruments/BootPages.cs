@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using MiG29SMTTools;
+using UnityEngine;
+
+namespace MiG29SMTInstruments
+{
+    // The cold start on all three big screens, not only the game's text block on the tactical display. The game's BootHandler waits for the
+    // first throttle movement and then runs its sequence (bootSequenceTime, 7 s); this follows the same clock:
+    //   waiting for throttle: the screens are dark, a cursor blinks on each (no power to the displays yet)
+    //   then each MFI-10 runs its own test: a colour-bar pattern, then its checks line by line, staggered across the three screens
+    //     left:   display, air data, INS alignment (a bar), GPS, AHRS, autopilot -> PFD READY
+    //     centre: the stores station by station, radar, jammer, designator, IFF, RWR -> WEAPONS READY
+    //     right:  FADECs, both engines spooling (live RPM bars), generators, hydraulics, fuel, a caution lamp test -> ENG READY
+    //   when the game's sequence ends the normal pages come up. Only with the SMT start-up text setting on.
+    [HarmonyPatch(typeof(BootHandler))]
+    static class SmtBoot
+    {
+        static bool waiting;
+        static float t0 = -1f, length = 7f;
+        internal static bool Radar, Jammer, Designator;
+
+        [HarmonyPostfix, HarmonyPatch("Start")]
+        static void Start(BootHandler __instance)
+        {
+            try
+            {
+                if (!BootHandler.IsBooting || !GameManager.GetLocalAircraft(out var ac) || !Holes.IsMiG(ac)) return;
+                waiting = true; t0 = -1f;
+                length = Mathf.Max(1f, __instance.bootSequenceTime);
+                Radar = ac.radar != null;
+                Jammer = ac.countermeasureManager != null && ac.countermeasureManager.TryGetRadarJammer(out _);
+                Designator = ac.GetLaserDesignator() != null;
+            }
+            catch (Exception e) { MiG29InstrumentsPlugin.Log.LogWarning($"boot screens: {e.Message}"); }
+        }
+
+        [HarmonyPostfix, HarmonyPatch("OnThrottleInit")]
+        static void Go() { if (waiting) { waiting = false; t0 = Time.time; } }
+
+        [HarmonyPostfix, HarmonyPatch("OnDestroy")]
+        static void End() { waiting = false; t0 = -1f; }
+
+        /// <summary>-1: no start-up on the screens; 0..1: the self-test's progress (0 also while waiting for the throttle).</summary>
+        internal static float Progress
+        {
+            get
+            {
+                if (!MiG29InstrumentsPlugin.OwnStartUp.Value) return -1f;
+                if (waiting) return BootHandler.IsBooting ? 0f : -1f;
+                if (t0 < 0f) return -1f;
+                float p = (Time.time - t0) / length;
+                if (p >= 1f || !BootHandler.IsBooting) { t0 = -1f; return -1f; }
+                return Mathf.Max(p, 1e-4f);
+            }
+        }
+        internal static bool Waiting => waiting && BootHandler.IsBooting;
+    }
+
+    static partial class Pages
+    {
+        // the start-up page of a screen, or false when that screen has none (it then draws its normal page)
+        internal static bool Boot(string screen, Canvas c, FlightState s, float p)
+        {
+            if (screen != "pfd" && screen != "eng" && screen != "sms" && screen != "stby" && screen != "ufc") return false;
+            c.Fill(0, 0, c.W, c.H, Black);
+            if (SmtBoot.Waiting) { if (s.blink) c.Text(c.Left(c.H - 30, c.H - 10) + 10, c.H - 26, "-", DimGreen, 2); return true; }
+            if (screen == "stby" || screen == "ufc")
+            {
+                if (p < 0.45f) return true;   // the small screens come on halfway
+                c.Text(c.W / 2 - TW("TEST", 2) / 2, c.H / 2 - 7, "TEST", Green, 2);
+                return true;
+            }
+            float start = screen == "pfd" ? 0f : screen == "sms" ? 0.04f : 0.08f;   // the three screens power up one after another
+            if (p < start) return true;
+            if (p < start + 0.10f) { ColourBars(c); return true; }
+            string title = screen == "pfd" ? "MFI-10 L" : screen == "eng" ? "MFI-10 R" : "MFI-10 C";
+            int top = c.H - 4;
+            int x0 = c.Left(top - 24, top) + 4, x1 = c.Right(top - 24, top) - 4;
+            c.Fill(x0, top - 24, x1 - x0, 24, DarkCyan);
+            c.Text(x0 + 6, top - 19, title + "  SELF TEST", Cyan, 2);
+            if (screen == "pfd") BootLeft(c, s, p, top - 34);
+            else if (screen == "eng") BootRight(c, s, p, top - 34);
+            else BootCentre(c, s, p, top - 34);
+            return true;
+        }
+
+        static void ColourBars(Canvas c)
+        {
+            var bars = new[] { White, Yellow, Cyan, Green, Amber, Red, Sky, Grey };
+            int w = Mathf.CeilToInt(c.W / (float)bars.Length);
+            for (int i = 0; i < bars.Length; i++) c.Fill(i * w, 0, w, c.H, bars[i]);
+        }
+
+        // "LABEL ....... OK" across [x0, x1] at row y
+        static void Check(Canvas c, int y, string label, string status, Color32 col, int xa = -1, int xb = -1)
+        {
+            int x0 = (xa >= 0 ? xa : c.Left(y, y + 14)) + 8, x1 = (xb >= 0 ? xb : c.Right(y, y + 14)) - 8;
+            int chars = (x1 - x0) / 12;
+            int dots = Mathf.Max(1, chars - label.Length - status.Length - 2);
+            c.Text(x0, y, label + " " + new string('.', dots), White, 2);
+            c.Text(x1 - TW(status, 2), y, status, col, 2);
+        }
+
+        static void Ok(Canvas c, int y, string label, int xa = -1, int xb = -1) => Check(c, y, label, "OK", Green, xa, xb);
+        static void Status(Canvas c, int y, string label, bool fitted, bool required, int xa, int xb)
+        {
+            if (fitted) Ok(c, y, label, xa, xb);
+            else Check(c, y, label, required ? "NOK" : "NONE", required ? Red : Grey, xa, xb);
+        }
+
+        static void Ready(Canvas c, float p, string text)
+        {
+            if (p < 0.88f) return;
+            int y = 30, w = TW(text, 3) + 20, x = c.W / 2 - w / 2;
+            c.Fill(x, y - 8, w, 37, DimGreen);
+            c.Text(x + 10, y, text, Green, 3);
+        }
+
+        static void BootLeft(Canvas c, FlightState s, float p, int y)
+        {
+            const int row = 30;
+            if (p >= 0.14f) Ok(c, y, "DISPLAY"); y -= row;
+            if (p >= 0.20f) Ok(c, y, "AIR DATA"); y -= row;
+            if (p >= 0.26f)
+            {
+                float a = Mathf.Clamp01((p - 0.26f) / 0.50f);
+                if (a < 1f) Check(c, y, "INS ALIGN", Mathf.RoundToInt(a * 100f) + "%", Amber); else Ok(c, y, "INS ALIGN");
+                y -= 22;
+                int bx = c.Left(y, y + 12) + 8, bw = c.Right(y, y + 12) - 8 - bx;
+                Bar(c, bx, y, bw, 12, a, a < 1f ? Amber : Green, -1f);
+            }
+            else y -= 22;
+            y -= row;
+            if (p >= 0.38f) Ok(c, y, "GPS A-737"); y -= row;
+            if (p >= 0.52f) Ok(c, y, "AHRS"); y -= row;
+            if (p >= 0.64f) Ok(c, y, "AUTOPILOT"); y -= row;
+            if (p >= 0.78f) Check(c, y, "HDG", Mathf.RoundToInt(s.headingDeg).ToString("000"), White); y -= row;
+            Ready(c, p, "PFD READY");
+        }
+
+        static void BootRight(Canvas c, FlightState s, float p, int y)
+        {
+            const int row = 30;
+            if (p >= 0.20f) Ok(c, y, "FADEC L"); y -= row;
+            if (p >= 0.25f) Ok(c, y, "FADEC R"); y -= row;
+            if (p >= 0.32f)
+            {
+                foreach (var (label, rpm) in new[] { ("RPM L", s.rpmL), ("RPM R", s.rpmR) })
+                {
+                    Check(c, y, label, Mathf.RoundToInt(rpm) + "%", rpm > 55f ? Green : Amber);
+                    y -= 22;
+                    int bx = c.Left(y, y + 12) + 8, bw = c.Right(y, y + 12) - 8 - bx;
+                    Bar(c, bx, y, bw, 12, rpm / 105f, rpm > 55f ? Green : Amber, 100f / 105f);
+                    y -= row;
+                }
+            }
+            else y -= 2 * (22 + row);
+            if (p >= 0.46f) Ok(c, y, "GEN L / R"); y -= row;
+            if (p >= 0.52f) Ok(c, y, "HYD 1 / 2"); y -= row;
+            if (p >= 0.58f) Check(c, y, "FUEL", Mathf.RoundToInt(s.fuelKg) + " KG", White); y -= row;
+            if (p >= 0.66f)
+            {
+                bool testing = p < 0.86f;
+                Check(c, y, "LAMP TEST", testing ? "RUN" : "OK", testing ? Amber : Green);
+                y -= 26;
+                if (testing && s.blink)
+                {
+                    int cw = (c.W - 12) / 2, n = 0;
+                    foreach (var (_, text, warn) in Cautions)
+                    {
+                        int col = n % 2, line = n / 2;
+                        int ty = y - line * 22;
+                        if (ty < 80) break;
+                        string tt = text.Length > 9 ? text.Substring(0, 9) : text;
+                        if (warn) c.Fill(4 + col * (cw + 4), ty - 3, cw, 19, WarnBack);
+                        c.Text(8 + col * (cw + 4), ty, tt, warn ? Red : Amber, 2);
+                        n++;
+                    }
+                }
+            }
+            Ready(c, p, "ENG READY");
+        }
+
+        static void BootCentre(Canvas c, FlightState s, float p, int y)
+        {
+            // wide and short: the stores on the left, the systems on the right
+            const int row = 22;
+            int half = c.W / 2;
+            c.Clip(0, 0, half - 2, c.H);
+            int ly = y;
+            if (p >= 0.16f)
+            {
+                int n = Math.Max(1, s.stations.Count), i = 0;
+                foreach (var (name, ammo, _, _) in s.stations)
+                {
+                    if (ly < 40) break;
+                    if (p < 0.20f + 0.40f * i / n) break;
+                    string nm = (name ?? "").ToUpperInvariant(); if (nm.Length > 8) nm = nm.Substring(0, 8);
+                    Check(c, ly, nm, ammo > 0 ? "OK" : "EMPTY", ammo > 0 ? Green : Grey, 0, half);
+                    ly -= row; i++;
+                }
+                if (s.stations.Count == 0) Check(c, ly, "STORES", "NONE", Grey, 0, half);
+            }
+            c.Clip(half + 2, 0, c.W, c.H);
+            c.Fill(half - 1, 40, 2, y - 30, Grey);
+            int ry = y;
+            if (p >= 0.24f) Status(c, ry, "ZHUK-ME", SmtBoot.Radar, true, half, c.W); ry -= row;
+            if (p >= 0.34f) Status(c, ry, "JAMMER", SmtBoot.Jammer, false, half, c.W); ry -= row;
+            if (p >= 0.44f) Status(c, ry, "DESIG", SmtBoot.Designator, false, half, c.W); ry -= row;
+            if (p >= 0.54f) Ok(c, ry, "IFF", half, c.W); ry -= row;
+            if (p >= 0.62f) Ok(c, ry, "RWR L-150", half, c.W); ry -= row;
+            if (p >= 0.70f) Ok(c, ry, "DATALINK", half, c.W); ry -= row;
+            c.Clip(0, 0, c.W, c.H);
+            if (p >= 0.88f)
+            {
+                const string t = "WEAPONS READY";
+                int w = TW(t, 2) + 16, x = c.W / 2 - w / 2;
+                c.Fill(x, 6, w, 28, DimGreen);
+                c.Text(x + 8, 13, t, Green, 2);
+            }
+        }
+    }
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## SMT 0.3.1 (in progress, not released)
+- **Start-up on all three screens.** On a cold start each big display runs its own self-test alongside the game's text: the left
+  one the flight systems and INS alignment, the centre one the stores and sensors, the right one both engines spooling up and a
+  caution lamp test. They power up one after another and hand over to the normal pages when the start-up ends.
+
 ## SMT 0.3.0
 **The MiG-29 damage model.** The SMT now takes damage and breaks apart as a MiG-29, not as a reskinned KR-67, with everything
 from the MiG-29 Fulcrum mod's Update 9.5. The spine tank also holds its fuel now.

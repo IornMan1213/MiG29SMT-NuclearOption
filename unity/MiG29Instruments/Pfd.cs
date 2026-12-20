@@ -221,6 +221,7 @@ namespace MiG29SMTInstruments
         }
 
         static int leftPage, rightPage;   // kept across cockpit-setup rebuilds and respawns
+        bool wasBooting;
 
         void Update()
         {
@@ -237,11 +238,13 @@ namespace MiG29SMTInstruments
         void LateUpdate()
         {
             if (driver == null || screens.Count == 0 || !InCockpitView()) return;
+            float boot = SmtBoot.Progress;                                 // the cold start on the screens (BootPages.cs)
+            if (boot >= 0f != wasBooting) { wasBooting = boot >= 0f; foreach (var x in screens) x.due = 0f; }
             Screen s = null;                                               // at most one screen per frame: the most overdue
             foreach (var x in screens) if (Time.unscaledTime >= x.due && (s == null || x.due < s.due)) s = x;
             if (s == null) return;
-            s.due = Time.unscaledTime + 1f / (s.name == "sms" && TvSeeker.Active ? 12f : s.rate);   // the TV picture faster
-            try { s.c.Clip(0, 0, s.c.W, s.c.H); s.draw(s.c, driver.State); s.tex.SetPixels32(s.c.px); s.tex.Apply(true); }
+            s.due = Time.unscaledTime + 1f / (boot >= 0f ? 12f : s.name == "sms" && TvSeeker.Active ? 12f : s.rate);   // the TV picture faster
+            try { s.c.Clip(0, 0, s.c.W, s.c.H); if (!(boot >= 0f && Pages.Boot(s.name, s.c, driver.State, boot))) s.draw(s.c, driver.State); s.tex.SetPixels32(s.c.px); s.tex.Apply(true); }
             catch (Exception e) { MiG29InstrumentsPlugin.Log.LogError($"screen {s.name}: {e}"); screens.Remove(s); }
         }
     }
