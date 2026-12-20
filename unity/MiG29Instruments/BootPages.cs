@@ -4,6 +4,7 @@ using System.IO;
 using HarmonyLib;
 using MiG29SMTTools;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Video;
 
 namespace MiG29SMTInstruments
@@ -59,13 +60,62 @@ namespace MiG29SMTInstruments
                 MiG29InstrumentsPlugin.Log.LogInfo($"boot video: {Path.GetFileName(p.url)} {p.length:0.0} s, {p.width}x{p.height}, played over {playFor:0.0} s");
             };
             vp.errorReceived += (p, msg) => MiG29InstrumentsPlugin.Log.LogWarning($"boot video: {msg}");
+            Widen(boot);
         }
+
+        // The game's boot box takes only the left part of the tactical display (its width is the title bar's). For the SMT's own video it
+        // spans the whole display: the box is widened to the screen, the divider line hidden until the start-up ends, and the start-up
+        // text kept to the left edge, where the video leaves room (the jet is framed right of centre, boot_video.py).
+        static GameObject hiddenDivider;
+        const float TextShare = 0.40f;   // of the box's width, for the start-up text
+        static void Widen(BootHandler boot)
+        {
+            try
+            {
+                var img = Traverse.Create(boot).Field("bootVideoImage").GetValue<RawImage>();
+                var text = Traverse.Create(boot).Field("bootText").GetValue<TMPro.TextMeshProUGUI>();
+                var content = img != null ? img.transform.parent as RectTransform : null;
+                var screen = content != null ? content.parent as RectTransform : null;
+                var canvas = screen != null ? screen.parent as RectTransform : null;
+                if (canvas == null) return;
+                // the box fits its width to the title text (a ContentSizeFitter): that is let go, and the width set to the display's
+                var fitter = screen.GetComponent<ContentSizeFitter>();
+                if (fitter != null) fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                LayoutRebuilder.ForceRebuildLayoutImmediate(screen);
+                float before = screen.rect.width, margin = Mathf.Max(0f, screen.anchoredPosition.x);
+                float width = canvas.rect.width - 2f * margin;
+                var le = screen.GetComponent<LayoutElement>();
+                if (le != null) { le.minWidth = width; le.preferredWidth = width; }
+                screen.sizeDelta = new Vector2(width, screen.sizeDelta.y);
+                foreach (Transform child in screen)   // the title and its bar, laid out to their own width
+                {
+                    var cle = child.GetComponent<LayoutElement>();
+                    if (cle != null && cle.preferredWidth > 0f) cle.preferredWidth = width;
+                    if (child is RectTransform crt && crt.anchorMin.x == crt.anchorMax.x) crt.sizeDelta = new Vector2(width, crt.sizeDelta.y);
+                }
+                LayoutRebuilder.ForceRebuildLayoutImmediate(screen);
+                if (text != null) { var t = text.rectTransform; t.anchorMax = new Vector2(TextShare, t.anchorMax.y); }
+                // the box is wider than the 2:1 video: show the video's middle band at the box's own shape rather than stretch it
+                // (boot_video.py frames the jet inside that band)
+                var r = img.rectTransform.rect;
+                if (r.height > 1f && r.width / r.height > 2f) { float band = 2f / (r.width / r.height); img.uvRect = new Rect(0f, 0.5f - band / 2f, 1f, band); }
+                var divider = canvas.Find("VertDivider");
+                if (divider != null && divider.gameObject.activeSelf) { divider.gameObject.SetActive(false); hiddenDivider = divider.gameObject; }
+                MiG29InstrumentsPlugin.Log.LogInfo($"boot video: box {before:0} -> {screen.rect.width:0} x {screen.rect.height:0} (display {canvas.rect.width:0} x {canvas.rect.height:0}), video {img.rectTransform.rect.width:0} x {img.rectTransform.rect.height:0}, band {img.uvRect.height:0.00}");
+            }
+            catch (Exception e) { MiG29InstrumentsPlugin.Log.LogWarning($"boot video: could not widen the box ({e.Message})"); }
+        }
+
+        static void RestoreDivider() { if (hiddenDivider != null) hiddenDivider.SetActive(true); hiddenDivider = null; }
+
+        [HarmonyPostfix, HarmonyPatch("StartScreens")]
+        static void ScreensOn() => RestoreDivider();
 
         [HarmonyPostfix, HarmonyPatch("OnThrottleInit")]
         static void Go() { if (waiting) { waiting = false; t0 = Time.time; } }
 
         [HarmonyPostfix, HarmonyPatch("OnDestroy")]
-        static void End() { waiting = false; t0 = -1f; }
+        static void End() { waiting = false; t0 = -1f; RestoreDivider(); }
 
         /// <summary>-1: no start-up on the screens; 0..1: the self-test's progress (0 also while waiting for the throttle).</summary>
         internal static float Progress

@@ -13,37 +13,65 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 MESH, OUT = argv[0], argv[1]
 FRAMES = int(argv[argv.index("--frames") + 1]) if "--frames" in argv else 240
 PREVIEW = "--preview" in argv
+VOXEL = float(argv[argv.index("--remesh") + 1]) if "--remesh" in argv else 0.03
+SMOOTH = int(argv[argv.index("--smooth") + 1]) if "--smooth" in argv else 0
+SHARP = int(argv[argv.index("--sharp") + 1]) if "--sharp" in argv else 0
+ONLY = [int(x) for x in argv[argv.index("--only") + 1].split(",")] if "--only" in argv else None
 SKIP = {"cockpit"}   # the cockpit interior: hidden under the canopy, only clutter as wire
 
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 sc = bpy.context.scene
 
-# ---- the airframe, one mesh (game frame x right, y up, z forward -> Blender x, z, y)
+# ---- the airframe (game frame x right, y up, z forward -> Blender x, z, y): the hull, and apart from it the thin moving surfaces,
+# which a voxel grid only half catches (their edges came out as a sawtooth on the fins)
+SURFACES = ("aileron", "flap", "rudder", "stab")
 d = json.load(open(MESH))
-bm = bmesh.new()
-for p in d["parts"]:
-    if p["name"] in SKIP: continue
-    v = p["vertices"]; t = p["triangles"]
-    off = Vector(p.get("pivot", [0, 0, 0]))
-    vs = [bm.verts.new((v[i] + off.x, v[i + 2] + off.z, v[i + 1] + off.y)) for i in range(0, len(v), 3)]
-    for i in range(0, len(t), 3):
-        try: bm.faces.new((vs[t[i]], vs[t[i + 1]], vs[t[i + 2]]))
-        except ValueError: pass
-bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.01)
-me = bpy.data.meshes.new("smt"); bm.to_mesh(me); bm.free()
-jet = bpy.data.objects.new("smt", me); sc.collection.objects.link(jet)
-# centre it
-bb = [jet.matrix_world @ Vector(c) for c in jet.bound_box]
+def build(name, keep):
+    bm = bmesh.new()
+    for p in d["parts"]:
+        if p["name"] in SKIP or not keep(p["name"]): continue
+        v = p["vertices"]; t = p["triangles"]
+        off = Vector(p.get("pivot", [0, 0, 0]))
+        vs = [bm.verts.new((v[i] + off.x, v[i + 2] + off.z, v[i + 1] + off.y)) for i in range(0, len(v), 3)]
+        for i in range(0, len(t), 3):
+            try: bm.faces.new((vs[t[i]], vs[t[i + 1]], vs[t[i + 2]]))
+            except ValueError: pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.01)
+    m = bpy.data.meshes.new(name); bm.to_mesh(m); bm.free()
+    o = bpy.data.objects.new(name, m); sc.collection.objects.link(o)
+    return o
+jet = build("smt", lambda n: not n.startswith(SURFACES))
+surf = build("surf", lambda n: n.startswith(SURFACES))
+me = jet.data
+bb = [Vector(c) for c in jet.bound_box]
 ctr = sum(bb, Vector()) / 8
-me.transform(Matrix.Translation(-ctr))
+me.transform(Matrix.Translation(-ctr)); surf.data.transform(Matrix.Translation(-ctr))
 
-# ---- low-poly like the stock videos: collapse, then dissolve near-flat faces into larger panels
+def apply(o, mod):
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+
+# ---- low-poly like the stock videos. The hull: a watertight shell first (the source has open seams and panel slivers that collapse
+# into long spikes), then collapse
+bpy.ops.object.select_all(action="DESELECT")
 bpy.context.view_layer.objects.active = jet; jet.select_set(True)
-# a watertight shell first (the source has open seams and panel slivers that collapse into long spikes)
-rm = jet.modifiers.new("rm", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = 0.03; rm.adaptivity = 0
-bpy.ops.object.modifier_apply(modifier="rm")
+if VOXEL > 0:
+    rm = jet.modifiers.new("rm", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = VOXEL; rm.adaptivity = 0
+    bpy.ops.object.modifier_apply(modifier="rm")
+elif SHARP > 0:
+    rm = jet.modifiers.new("rm", "REMESH"); rm.mode = "SHARP"; rm.octree_depth = SHARP; rm.sharpness = 1.0; rm.use_remove_disconnected = False
+    bpy.ops.object.modifier_apply(modifier="rm")
+if SMOOTH > 0:
+    sm = jet.modifiers.new("sm", "SMOOTH"); sm.factor = 0.5; sm.iterations = SMOOTH
+    bpy.ops.object.modifier_apply(modifier="sm")
 dec = jet.modifiers.new("dec", "DECIMATE"); dec.ratio = 700 / max(1, len(me.polygons))
 bpy.ops.object.modifier_apply(modifier="dec")
+# the moving surfaces: already simple; a light collapse, then joined to the hull
+sd = surf.modifiers.new("sd", "DECIMATE"); sd.ratio = 0.5; apply(surf, sd)
+bpy.ops.object.select_all(action="DESELECT")
+surf.select_set(True); jet.select_set(True); bpy.context.view_layer.objects.active = jet
+bpy.ops.object.join()
+me = jet.data
 # then merge only nearly flat neighbours into quads (big concave panels make the wire modifier spike at their sharp corners)
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.mesh.tris_convert_to_quads(face_threshold=math.radians(12), shape_threshold=math.radians(40))
@@ -72,9 +100,11 @@ jet.parent = rig; wire.parent = rig
 rig.rotation_mode = "QUATERNION"
 
 # ---- camera: orthographic, looking straight down (screen up = +Y)
-cam_d = bpy.data.cameras.new("cam"); cam_d.type = "ORTHO"; cam_d.ortho_scale = 34.0
+cam_d = bpy.data.cameras.new("cam"); cam_d.type = "ORTHO"; cam_d.ortho_scale = 50.0
+# 50 m across. The SMT's boot box spans the tactical display at about 3.45:1 and shows only the middle band of this 2:1 frame
+# (BootPages.cs), 50 / 3.45 = 14.5 m high: room round the 11.4 m wingspan and the fins. The jet sits right of centre; the left 40% is for the text.
 cam = bpy.data.objects.new("cam", cam_d); sc.collection.objects.link(cam)
-cam.location = (0, 0, 40); sc.camera = cam
+cam.location = (-0.12 * 50.0, 0, 40); sc.camera = cam   # the jet a little right of centre, clear of the text
 
 def orient(nose, up):
     """rig rotation that puts the jet's nose (Blender +Y) along `nose` and its top (+Z) along `up`, in camera space"""
@@ -102,7 +132,7 @@ sc.render.resolution_percentage = 50 if PREVIEW else 100
 sc.view_settings.view_transform = "Standard"
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1); sc.world = w
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"
-frames = [1, int(FRAMES * .2), int(FRAMES * .4), int(FRAMES * .55), int(FRAMES * .66), int(FRAMES * .83), FRAMES] if PREVIEW else range(1, FRAMES + 1)
+frames = ONLY if ONLY else [1, int(FRAMES * .2), int(FRAMES * .4), int(FRAMES * .55), int(FRAMES * .66), int(FRAMES * .83), FRAMES] if PREVIEW else range(1, FRAMES + 1)
 for f in frames:
     sc.frame_set(f)
     rig.rotation_quaternion = at(f)

@@ -5,7 +5,8 @@
   one the flight systems and INS alignment, the centre one the stores and sensors, the right one both engines spooling up and a
   caution lamp test. They power up one after another and hand over to the normal pages when the start-up ends.
 - **The SMT's own start-up wireframe.** The wireframe jet that builds up and turns on the tactical display during a cold start
-  is now the SMT itself, not the game's stand-in fighter (Cockpit > SMT start-up wireframe).
+  is now the SMT itself, not the game's stand-in fighter, and it spans the whole display instead of a small box, with the start-up
+  text down the left side (Cockpit > SMT start-up wireframe).
 
 ## SMT 0.3.0
 **The MiG-29 damage model.** The SMT now takes damage and breaks apart as a MiG-29, not as a reskinned KR-67, with everything
