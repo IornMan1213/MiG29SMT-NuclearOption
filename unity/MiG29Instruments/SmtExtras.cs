@@ -97,7 +97,7 @@ namespace MiG29SMTInstruments
             style.fontSize = shadow.fontSize = Mathf.RoundToInt(20 * scale);
             style.normal.textColor = text.Contains("ACTIVE") ? new Color(0.45f, 1f, 0.5f) : new Color(1f, 0.78f, 0.3f);
             var r = new Rect(0f, Screen.height * 0.655f, Screen.width, 30f * scale);
-            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, shadow);
+            GUI.Label(new Rect(r.x + 2f * scale, r.y + 2f * scale, r.width, r.height), text, shadow);
             GUI.Label(r, text, style);
         }
     }
