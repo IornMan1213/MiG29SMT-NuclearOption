@@ -30,7 +30,12 @@ namespace MiG29SMTInstruments
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> CobraKey;
         internal static BepInEx.Configuration.ConfigEntry<float> CobraSeconds;
         internal static BepInEx.Configuration.ConfigEntry<bool> CobraSound;
+        internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> LeftMfdKey, RightMfdKey;
+        internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn;
         internal static BepInEx.Configuration.ConfigEntry<bool> R27RCue;
+        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, BeamCue, Gunsight, Ccip, Irst, SmokeTrail, ShockDiamonds, EngineSpread, Louvres, ParkedKit, RussianText;
+        internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> HelmetSightKey;
+        internal static BepInEx.Configuration.ConfigEntry<float> SpoVolume;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> FlaresKey, ChaffKey;
         internal static BepInEx.Configuration.ConfigEntry<string> ChaffProgramme;
 
@@ -60,6 +65,10 @@ namespace MiG29SMTInstruments
             TryPatch(harmony, typeof(BlastAim), "missile blast aim points");   // blast lines aimed deeper into the MiG's parts (BlastAim.cs)
             TryPatch(harmony, typeof(NoBootScreen), "HUD start-up screen");
             TryPatch(harmony, typeof(StiffJoints), "stiff joints");   // 0.35 took our joint setting for its wing flex (ColdFront.cs)
+            TryPatch(harmony, typeof(StartUpText), "start-up text");   // SmtExtras.cs
+            TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts");   // HudApps.cs
+            TryPatch(harmony, typeof(Russian.RussianTips), "Russian tips");
+            TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts"); TryPatch(harmony, typeof(StartUpText), "start-up text");   // HudApps.cs
             PanelLighting = Config.Bind("Cockpit", "Night panel lighting", 1f,
                 new BepInEx.Configuration.ConfigDescription("Brightness of the cockpit flood lights at night (0 = off)", new BepInEx.Configuration.AcceptableValueRange<float>(0f, 4f)));
             JettisonKey = Config.Bind("Drop tanks", "Jettison key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.J, KeyCode.LeftControl),
@@ -96,6 +105,55 @@ namespace MiG29SMTInstruments
             CobraSound = Config.Bind("Flight", "Cobra sound", true, "A short tone when the limiters go off and when they come back on");
             R27RCue = Config.Bind("Weapons", "R-27R lock cue", true,
                 "While an R-27R you fired is guiding, a line under the crosshair says to hold the lock, with the time to impact; it says so when the lock is lost");
+            LeftMfdKey = Config.Bind("Cockpit", "Left MFD page key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.LeftBracket, KeyCode.LeftControl),
+                "Steps the left screen through its pages: flight display, RADAR (contacts by bearing and range) and MAP (threats round the jet). " + Hotkeys.JoystickHelp);
+            RightMfdKey = Config.Bind("Cockpit", "Right MFD page key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.RightBracket, KeyCode.LeftControl),
+                "Steps the right screen through its pages: engines and warner, ENG FUEL (engines and fuel in detail) and DAMAGE (every part's health). " + Hotkeys.JoystickHelp);
+            const string tvHelp = "Optional, unbound by default: the TV seeker screen works without it (it follows the selected target). With Taiga Arsenal's Kh-29T or KAB-500Kr. ";
+            TvSeeker.SlewUp = Config.Bind("TV weapons", "Slew up key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker up while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.SlewDown = Config.Bind("TV weapons", "Slew down key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker down while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.SlewLeft = Config.Bind("TV weapons", "Slew left key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker left while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.SlewRight = Config.Bind("TV weapons", "Slew right key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Moves the TV seeker right while held. " + Hotkeys.JoystickHelp);
+            TvSeeker.LockKey = Config.Bind("TV weapons", "Lock key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Locks (selects as the target) what is under the TV crosshair, or the ground point there. " + Hotkeys.JoystickHelp);
+            TvSeeker.ZoomKey = Config.Bind("TV weapons", "Zoom key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Switches the TV seeker between its wide (12 deg) and narrow (3 deg) view. " + Hotkeys.JoystickHelp);
+            TvSeeker.ModeKey = Config.Bind("TV weapons", "Mode key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Steps the seeker picture through TV, IR white-hot and IR black-hot (it picks IR on its own after dark). " + Hotkeys.JoystickHelp);
+            OwnStartUp = Config.Bind("Cockpit", "SMT start-up text", true,
+                "On a cold start on the ground, the centre display runs the SMT's own self-test (displays, mission computer, Zhuk-ME, stores, jammer) instead of the game's");
+            R77CueOn = Config.Bind("Weapons", "R-77 active cue", true,
+                "While an R-77 you fired still flies on the datalink, a line under the crosshair says to keep the radar on, with the time until its own radar takes over; then it says you are free to turn");
+            FuelTimeReadout = Config.Bind("HUD", "Fuel time readout", true,
+                "Under the fuel gauge on the HUD: how long your fuel (internal and drop tanks) lasts at the present burn, in minutes and seconds");
+            TankFuelReadout = Config.Bind("HUD", "Drop tank fuel readout", true,
+                "While drop tanks hang, the HUD shows the fuel left in them, and TANKS EMPTY once they are dry and worth dropping");
+            SpoVolume = Config.Bind("Cockpit", "SPO-15 sound volume", 0.5f,
+                new BepInEx.Configuration.ConfigDescription("Volume of the SPO-15 radar warning tones (a chirp for a new radar, a beep while locked, a warble for a missile) and the beam cue's tone; 0 = silent",
+                    new BepInEx.Configuration.AcceptableValueRange<float>(0f, 1f)));
+            BeamCue = Config.Bind("Countermeasures", "Beam cue", true,
+                "While a radar missile is tracking you and you fly within 15 degrees of side-on to it, the HUD says BEAM: chaff works now");
+            Gunsight = Config.Bind("Weapons", "Gunsight", true,
+                "With the gun selected and a target in your list within 2.5 km, a ring shows where to put the target so a burst fired now meets it");
+            Ccip = Config.Bind("Weapons", "Bombing and rocket cue", true,
+                "With an unguided bomb or rocket selected (FAB, OFAB, ODAB, BetAB, ZAB, RBK, PBK, KMGU, S-5, S-8, S-13, S-24, S-25), " +
+                "a mark on the ground where it lands if released now. Close, not exact");
+            Irst = Config.Bind("Weapons", "OEPS-29 IRST", true,
+                "The infrared search and track ball sees aircraft ahead by their heat (about 15 km head-on, 25 km from behind, 60 degrees either side of the nose) " +
+                "and reports them to your side without a radar signal: switch your radar off and fight with heat-seekers unseen. " +
+                "In multiplayer the host's setting counts");
+            HelmetSightKey = Config.Bind("Weapons", "Helmet sight key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.H, KeyCode.LeftControl),
+                "Switches the Shchel-3UM helmet sight on or off. While on, with a heat-seeking missile selected, the enemy aircraft you look at " +
+                "(within 45 degrees of the nose) becomes your target. " + Hotkeys.JoystickHelp);
+            SmokeTrail = Config.Bind("Looks", "RD-33 smoke trail", false,
+                "A thin dark trail at military power that clears in afterburner and at idle and thins with height. The SMT's RD-33 series 3 smoke far less than the 9.12's early engines: off by default");
+            ShockDiamonds = Config.Bind("Looks", "Shock diamonds", true, "Bright rings in the afterburner plume at full afterburner, low down (fading out by 6 km)");
+            EngineSpread = Config.Bind("Flight", "Asymmetric thrust", true,
+                "Each RD-33 pushes from its own nozzle, about a metre either side of the centreline, so with one engine shot out the jet yaws towards the dead side " +
+                "and needs rudder, as the real one does. Takes effect on the next spawn");
+            Louvres = Config.Bind("Looks", "Overwing louvres", true,
+                "The louvres on top of the wing root extensions open whenever the intake doors close on the ground, and shut at take-off. Takes effect on the next spawn");
+            ParkedKit = Config.Bind("Looks", "Ladder and covers when parked", true,
+                "Parked with the engines off: the boarding ladder, red intake covers, nozzle covers and their remove-before-flight streamers. Gone as soon as an engine turns");
+            RussianText = Config.Bind("Cockpit", "Russian text", false,
+                "The MiG's encyclopedia description and loading-screen tips in Russian (from the next game start). The game's fonts may not show Cyrillic letters");
             InstallCheck.Run();
             BlueprinterState.Hook("MiG-29SMT mod", new[] { ("mig29smt_Fulcrum", "MiG-29SMT") }, true);
             CockpitSetups.Init(Config);   // cockpit setups (.cpit) in the Cockpits folder
@@ -110,6 +168,12 @@ namespace MiG29SMTInstruments
             go.AddComponent<ChaffDriver>();   // chaff programmes and clouds (Chaff.cs)
             go.AddComponent<CmKeys>();   // the optional flare / chaff keys
             go.AddComponent<R27RCue>();
+            go.AddComponent<TvSeeker>();
+            go.AddComponent<R77Cue>();   // SmtExtras.cs   // Taiga's TV-guided weapons: the seeker's picture on the centre MFD (TvSeeker.cs)
+            go.AddComponent<HudFlat>();   // the MiG's HUD readouts on the flat HUD (HudApps.cs)
+            go.AddComponent<Threats>();
+            go.AddComponent<AimCues>();
+            go.AddComponent<HelmetSight>();   // Shchel-3UM (Sensors.cs)   // gunsight and bombing cue (AimCues.cs)   // SPO-15 tones and the beam cue (Threats.cs)   // the MiG's HUD readouts on the flat HUD (HudApps.cs)
             Log.LogInfo("MiG-29 instruments ready");
         }
     }
@@ -173,6 +237,10 @@ namespace MiG29SMTInstruments
                             if (a.GetComponent<IntakeDriver>() == null) a.gameObject.AddComponent<IntakeDriver>();
                             if (a.GetComponent<ChuteDriver>() == null) a.gameObject.AddComponent<ChuteDriver>();
                             if (a.GetComponent<TorqueLinkDriver>() == null) a.gameObject.AddComponent<TorqueLinkDriver>();
+                            if (a.GetComponent<IrstSensor>() == null) a.gameObject.AddComponent<IrstSensor>();   // OEPS-29 (Sensors.cs)
+                            if (a.GetComponent<ExhaustDriver>() == null) a.gameObject.AddComponent<ExhaustDriver>();   // smoke and shock diamonds (Exhaust.cs)
+                            if (a.GetComponent<LouvreDriver>() == null) a.gameObject.AddComponent<LouvreDriver>();   // overwing louvres (Louvres.cs)
+                            if (a.GetComponent<ParkedDriver>() == null) a.gameObject.AddComponent<ParkedDriver>();   // ladder and covers (Parked.cs)
                         }
                     Holes.MiGsPresent = any;
                 }
@@ -226,6 +294,8 @@ namespace MiG29SMTInstruments
         readonly Dictionary<string, Renderer> lamps = new Dictionary<string, Renderer>();
         readonly HashSet<string> litNow = new HashSet<string>();
         readonly FlightState st = new FlightState();
+        // the player's MiG's latest state, for the SPO-15 tones (Threats.cs)
+        internal static FlightState Current; internal static Aircraft CurrentFor;
         List<IEngine> engines = new List<IEngine>();
         readonly bool[] damaged = new bool[2];
         readonly List<(Unit emitter, float time, float power, bool target)> radar = new List<(Unit, float, float, bool)>();
@@ -572,6 +642,7 @@ namespace MiG29SMTInstruments
             }
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             Sample(dt);
+            Current = st; CurrentFor = ac;
             foreach (var n in needles)
             {
                 float target = n.f(st);
