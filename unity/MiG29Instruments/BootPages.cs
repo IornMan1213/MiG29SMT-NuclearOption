@@ -52,9 +52,13 @@ namespace MiG29SMTInstruments
             float playFor = Mathf.Max(0.5f, Mathf.Min(boot.bootVideoTime, boot.bootSequenceTime));
             vp.source = VideoSource.Url;
             vp.url = file;
-            vp.prepareCompleted += p => { if (p.length > 0) p.playbackSpeed = (float)p.length / playFor; };
+            // prepared by the game when it switches the player on at the throttle (it is off until then, and cannot be prepared off)
+            vp.prepareCompleted += p =>
+            {
+                if (p.length > 0) p.playbackSpeed = (float)p.length / playFor;
+                MiG29InstrumentsPlugin.Log.LogInfo($"boot video: {Path.GetFileName(p.url)} {p.length:0.0} s, {p.width}x{p.height}, played over {playFor:0.0} s");
+            };
             vp.errorReceived += (p, msg) => MiG29InstrumentsPlugin.Log.LogWarning($"boot video: {msg}");
-            vp.Prepare();
         }
 
         [HarmonyPostfix, HarmonyPatch("OnThrottleInit")]
