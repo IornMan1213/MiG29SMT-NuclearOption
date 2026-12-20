@@ -77,8 +77,6 @@ on 0.35, and this one does not work on 0.34.
   build filled its tanks to the 9.12's 3,690 kg. The extra 770 kg sits in the fuselage tanks under the raised spine. Range and
   endurance grow by about a fifth; with full internal fuel the jet is a little heavier, so it turns and climbs a little less until
   some is burned.
-- **A clean nose gear well.** The model's own well walls sat on the bay walls added later, and the two flickered over each
-  other: patches of the paint scheme over the bay panels. The old walls are gone.
 - **Dropping an empty drop tank no longer destroys the jet.** Once a tank had fed most of its fuel into the internal tanks (for
   example after a while in flight with the internal tanks half full), releasing it threw the jet away at once, and could push
   nearby boats and aircraft. The game took the full tank's weight off a fuselage part that no longer carried it. The fuel weight
