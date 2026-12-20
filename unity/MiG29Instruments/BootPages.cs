@@ -328,7 +328,9 @@ namespace MiG29SMTInstruments
                     sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
                     sprite.name = "MiG29SMT_frontProfile";
                 }
-                foreach (var img in aircraft.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                // the tactical display is not under the jet in the scene: look through every image (only the player's cockpit has one;
+                // this runs only while an SMT is the player's jet, and stops once it is done)
+                foreach (var img in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Image>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 {
                     if (img.name != "frontProfile") continue;
                     img.sprite = sprite; done = img;
