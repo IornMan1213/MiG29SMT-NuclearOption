@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using HarmonyLib;
 using MiG29SMTTools;
 using UnityEngine;
+using UnityEngine.Video;
 
 namespace MiG29SMTInstruments
 {
@@ -32,8 +34,27 @@ namespace MiG29SMTInstruments
                 Radar = ac.radar != null;
                 Jammer = ac.countermeasureManager != null && ac.countermeasureManager.TryGetRadarJammer(out _);
                 Designator = ac.GetLaserDesignator() != null;
+                OwnVideo(__instance);
             }
             catch (Exception e) { MiG29InstrumentsPlugin.Log.LogWarning($"boot screens: {e.Message}"); }
+        }
+
+        // The wireframe on the tactical display: the game plays a video of a low-poly wireframe jet there (a stand-in fighter for us). This
+        // swaps in a video of the SMT's own airframe (MiG-29SMT_boot.webm next to this DLL, made by tools/boot_video.py), same size and
+        // length, played at the speed the game sets for its own: the length is only known once the file is prepared.
+        internal const string VideoFile = "MiG-29SMT_boot.webm";
+        static void OwnVideo(BootHandler boot)
+        {
+            if (!MiG29InstrumentsPlugin.BootVideo.Value) return;
+            var vp = Traverse.Create(boot).Field("bootVideoPlayer").GetValue<VideoPlayer>();
+            string file = Path.Combine(Path.GetDirectoryName(typeof(SmtBoot).Assembly.Location) ?? "", VideoFile);
+            if (vp == null || !File.Exists(file)) { if (vp != null) MiG29InstrumentsPlugin.Log.LogWarning($"boot video: {VideoFile} not found, the game's own plays"); return; }
+            float playFor = Mathf.Max(0.5f, Mathf.Min(boot.bootVideoTime, boot.bootSequenceTime));
+            vp.source = VideoSource.Url;
+            vp.url = file;
+            vp.prepareCompleted += p => { if (p.length > 0) p.playbackSpeed = (float)p.length / playFor; };
+            vp.errorReceived += (p, msg) => MiG29InstrumentsPlugin.Log.LogWarning($"boot video: {msg}");
+            vp.Prepare();
         }
 
         [HarmonyPostfix, HarmonyPatch("OnThrottleInit")]
@@ -79,7 +100,7 @@ namespace MiG29SMTInstruments
             int top = c.H - 4;
             int x0 = c.Left(top - 24, top) + 4, x1 = c.Right(top - 24, top) - 4;
             c.Fill(x0, top - 24, x1 - x0, 24, DarkCyan);
-            c.Text(x0 + 6, top - 19, title + "  SELF TEST", Cyan, 2);
+            c.Text(x0 + 6, top - 19, title + " TEST", Cyan, 2);
             if (screen == "pfd") BootLeft(c, s, p, top - 34);
             else if (screen == "eng") BootRight(c, s, p, top - 34);
             else BootCentre(c, s, p, top - 34);

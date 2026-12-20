@@ -31,7 +31,7 @@ namespace MiG29SMTInstruments
         internal static BepInEx.Configuration.ConfigEntry<float> CobraSeconds;
         internal static BepInEx.Configuration.ConfigEntry<bool> CobraSound;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> LeftMfdKey, RightMfdKey;
-        internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn;
+        internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn, BootVideo;
         internal static BepInEx.Configuration.ConfigEntry<bool> R27RCue;
         internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, BeamCue, Gunsight, Ccip, Irst, SmokeTrail, ShockDiamonds, EngineSpread, Louvres, ParkedKit, RussianText;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> HelmetSightKey;
@@ -120,6 +120,8 @@ namespace MiG29SMTInstruments
             TvSeeker.ModeKey = Config.Bind("TV weapons", "Mode key", BepInEx.Configuration.KeyboardShortcut.Empty, tvHelp + "Steps the seeker picture through TV, IR white-hot and IR black-hot (it picks IR on its own after dark). " + Hotkeys.JoystickHelp);
             OwnStartUp = Config.Bind("Cockpit", "SMT start-up text", true,
                 "On a cold start on the ground, the SMT's own self-test instead of the game's: the text on the tactical display, and each of the three big screens runs its own checks (flight systems, stores and sensors, engines)");
+            BootVideo = Config.Bind("Cockpit", "SMT start-up wireframe", true,
+                "During a cold start the tactical display shows a wireframe of the SMT itself instead of the game's stand-in fighter");
             R77CueOn = Config.Bind("Weapons", "R-77 active cue", true,
                 "While an R-77 you fired still flies on the datalink, a line under the crosshair says to keep the radar on, with the time until its own radar takes over; then it says you are free to turn");
             FuelTimeReadout = Config.Bind("HUD", "Fuel time readout", true,
