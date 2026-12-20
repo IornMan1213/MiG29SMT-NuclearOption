@@ -33,8 +33,7 @@ namespace MiG29SMTInstruments
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> LeftMfdKey, RightMfdKey;
         internal static BepInEx.Configuration.ConfigEntry<bool> OwnStartUp, R77CueOn;
         internal static BepInEx.Configuration.ConfigEntry<bool> R27RCue;
-        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, BeamCue, Gunsight, Ccip, Irst, SmokeTrail, ShockDiamonds, EngineSpread, Louvres, ParkedKit;
-        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, OwnStartUp, StartUpRussian, BeamCue, Gunsight, Ccip, Irst, SmokeTrail, ShockDiamonds, EngineSpread, Louvres, ParkedKit, RussianText;
+        internal static BepInEx.Configuration.ConfigEntry<bool> FuelTimeReadout, TankFuelReadout, BeamCue, Gunsight, Ccip, Irst, SmokeTrail, ShockDiamonds, EngineSpread, Louvres, ParkedKit, RussianText;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> HelmetSightKey;
         internal static BepInEx.Configuration.ConfigEntry<float> SpoVolume;
         internal static BepInEx.Configuration.ConfigEntry<BepInEx.Configuration.KeyboardShortcut> FlaresKey, ChaffKey;
@@ -143,8 +142,8 @@ namespace MiG29SMTInstruments
             HelmetSightKey = Config.Bind("Weapons", "Helmet sight key", new BepInEx.Configuration.KeyboardShortcut(KeyCode.H, KeyCode.LeftControl),
                 "Switches the Shchel-3UM helmet sight on or off. While on, with a heat-seeking missile selected, the enemy aircraft you look at " +
                 "(within 45 degrees of the nose) becomes your target. " + Hotkeys.JoystickHelp);
-            SmokeTrail = Config.Bind("Looks", "RD-33 smoke trail", true,
-                "The 9.12's early RD-33s smoke at military power: a thin dark trail that clears in afterburner and at idle and thins with height");
+            SmokeTrail = Config.Bind("Looks", "RD-33 smoke trail", false,
+                "A thin dark trail at military power that clears in afterburner and at idle and thins with height. The SMT's RD-33 series 3 smoke far less than the 9.12's early engines: off by default");
             ShockDiamonds = Config.Bind("Looks", "Shock diamonds", true, "Bright rings in the afterburner plume at full afterburner, low down (fading out by 6 km)");
             EngineSpread = Config.Bind("Flight", "Asymmetric thrust", true,
                 "Each RD-33 pushes from its own nozzle, about a metre either side of the centreline, so with one engine shot out the jet yaws towards the dead side " +

@@ -9,7 +9,7 @@ namespace MiG29SMTInstruments
     // Optional Russian text (Configuration Manager > Cockpit > Russian text, off by default): the MiG's encyclopedia description and its
     // loading-screen tips in Russian. The game has no languages of its own: everything is English, so this swaps our own text in at
     // load. Its fonts carry only Latin letters; Cyrillic needs the game's dynamic fallback font (LiberationSans, which has Cyrillic), so
-    // it stays off until it is seen to render. The start-up text has its own switch (Start-up text in Russian).
+    // it stays off until it is seen to render. The SMT start-up text stays English, as the SMT export cockpit is.
     static class Russian
     {
         const string Description =
@@ -33,12 +33,12 @@ namespace MiG29SMTInstruments
                 "Установите мод NO Mirrors, и зеркала заднего вида будут отражать по-настоящему.",
             ["Rearrange the cockpit with the Cockpit Editor and load your own cockpit setup."] =
                 "Переставьте приборы в Cockpit Editor и загрузите свою компоновку кабины.",
-            ["Prefer the gauges? Hide the flight HUD in Configuration Manager > HUD and keep the weapon and damage readouts."] =
-                "Любите стрелочные приборы? Скройте пилотажный HUD в Configuration Manager > HUD, оставив данные об оружии и повреждениях.",
-            ["The SPO-15 panel shows which way radar threats are, how close, and when one has locked you."] =
-                "Панель СПО-15 показывает направление радиолокационных угроз, их близость и момент захвата.",
-            ["Turn the cockpit's night lighting up or down in Configuration Manager > Cockpit."] =
-                "Яркость ночной подсветки кабины настраивается в Configuration Manager > Cockpit.",
+            ["Prefer the screens? Hide the flight HUD in Configuration Manager > HUD and keep the weapon and damage readouts."] =
+                "Предпочитаете экраны? Скройте пилотажный HUD в Configuration Manager > HUD, оставив данные об оружии и повреждениях.",
+            ["The keys on the up-front control panel light up with flight events: gear, brakes, missile inbound, low fuel."] =
+                "Клавиши пульта управления под ИЛС подсвечиваются по событиям полёта: шасси, тормоза, пуск ракеты по вам, остаток топлива.",
+            ["The Kh-29L and KAB-500L ride a laser spot: lock the target so it is lased before you fire."] =
+                "Х-29Л и КАБ-500Л наводятся по лазерному пятну: захватите цель, чтобы она подсвечивалась до пуска.",
         };
 
         internal static void ApplyDescription(AircraftDefinition def)

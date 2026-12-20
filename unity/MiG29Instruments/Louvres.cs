@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using MiG29Tools;
+using MiG29SMTTools;
 using UnityEngine;
 
 namespace MiG29SMTInstruments
