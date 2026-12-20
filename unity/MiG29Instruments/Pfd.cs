@@ -237,6 +237,7 @@ namespace MiG29SMTInstruments
 
         void LateUpdate()
         {
+            if (driver != null) FrontProfile.Tick(driver.transform.root);   // the SMT on the stores panel (BootPages.cs)
             if (driver == null || screens.Count == 0 || !InCockpitView()) return;
             float boot = SmtBoot.Progress;                                 // the cold start on the screens (BootPages.cs)
             if (boot >= 0f != wasBooting) { wasBooting = boot >= 0f; foreach (var x in screens) x.due = 0f; }

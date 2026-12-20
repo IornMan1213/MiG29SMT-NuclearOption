@@ -298,3 +298,45 @@ namespace MiG29SMTInstruments
         }
     }
 }
+
+namespace MiG29SMTInstruments
+{
+    // The head-on drawing on the tactical display's stores panel (MainRight/WeaponPanel/frontProfile) shows the KR-67 the cockpit came
+    // from; this puts in the SMT's own (MiG-29SMT_front.png next to this DLL, made by tools/front_profile.py, same 1024 x 256 layout).
+    // The tactical display is built with the cockpit, so the screen driver asks every couple of seconds until it finds the panel.
+    static class FrontProfile
+    {
+        internal const string File = "MiG-29SMT_front.png";
+        static Sprite sprite;
+        static bool missing;
+        static float next;
+        static UnityEngine.UI.Image done;
+
+        internal static void Tick(Transform aircraft)
+        {
+            if (missing || aircraft == null || Time.unscaledTime < next) return;
+            if (done != null && done.sprite == sprite) return;
+            next = Time.unscaledTime + 2f;
+            try
+            {
+                if (sprite == null)
+                {
+                    string path = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(FrontProfile).Assembly.Location) ?? "", File);
+                    if (!System.IO.File.Exists(path)) { missing = true; MiG29InstrumentsPlugin.Log.LogWarning($"stores panel: {File} not found, the KR-67's drawing stays"); return; }
+                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "MiG29SMT_front", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                    tex.LoadImage(System.IO.File.ReadAllBytes(path));
+                    sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+                    sprite.name = "MiG29SMT_frontProfile";
+                }
+                foreach (var img in aircraft.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                {
+                    if (img.name != "frontProfile") continue;
+                    img.sprite = sprite; done = img;
+                    MiG29InstrumentsPlugin.Log.LogInfo($"stores panel: the SMT's front view in place of {img.transform.parent?.name}/frontProfile");
+                    return;
+                }
+            }
+            catch (Exception e) { missing = true; MiG29InstrumentsPlugin.Log.LogWarning($"stores panel: {e.Message}"); }
+        }
+    }
+}

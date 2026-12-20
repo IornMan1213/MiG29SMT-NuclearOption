@@ -7,6 +7,8 @@
 - **The SMT's own start-up wireframe.** The wireframe jet that builds up and turns on the tactical display during a cold start
   is now the SMT itself, not the game's stand-in fighter, and it spans the whole display instead of a small box, with the start-up
   text down the left side (Cockpit > SMT start-up wireframe).
+- **The SMT on the stores panel.** The head-on drawing above the weapon stations on the tactical display is the SMT, not the
+  KR-67.
 
 ## SMT 0.3.0
 **The MiG-29 damage model.** The SMT now takes damage and breaks apart as a MiG-29, not as a reskinned KR-67, with everything
