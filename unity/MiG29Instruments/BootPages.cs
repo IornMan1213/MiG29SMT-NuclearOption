@@ -310,12 +310,15 @@ namespace MiG29SMTInstruments
         static Sprite sprite;
         static bool missing;
         static float next;
+        static Transform searchedFor; static int tries;   // a few looks per jet, not a scene-wide scan every 2 s for the whole flight
         static UnityEngine.UI.Image done;
 
         internal static void Tick(Transform aircraft)
         {
             if (missing || aircraft == null || Time.unscaledTime < next) return;
             if (done != null && done.sprite == sprite) return;
+            if (aircraft != searchedFor) { searchedFor = aircraft; tries = 0; }
+            if (++tries > 15) return;   // ~30 s after the jet spawned: the panel is there by then or not at all
             next = Time.unscaledTime + 2f;
             try
             {
