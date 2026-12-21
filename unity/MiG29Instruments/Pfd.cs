@@ -276,6 +276,8 @@ namespace MiG29SMTInstruments
             float r = s.rollDeg * Mathf.Deg2Rad;
             float sin = Mathf.Sin(r), cos = Mathf.Cos(r);
             var dir = new Vector2(cos, sin); var nrm = new Vector2(-sin, cos);
+            // the bank scale's arc (radius brScale, drawn below): a ladder number under it collided with its ticks ("20" under the 20 deg tick)
+            float brScale = Mathf.Min(120f, (X1 - X0) / 2f - 16f);
             for (int p = -90; p <= 90; p += 5)
             {
                 float d = (p - s.pitchDeg) * ppd;
@@ -287,7 +289,7 @@ namespace MiG29SMTInstruments
                 c.Line(m - dir * half, m - dir * gap, White, 2); c.Line(m + dir * gap, m + dir * half, White, 2);
                 var tip = p > 0 ? -nrm * 7f : nrm * 7f;
                 c.Line(m - dir * half, m - dir * half + tip, White, 2); c.Line(m + dir * half, m + dir * half + tip, White, 2);
-                if (p % 10 == 0)
+                if (p % 10 == 0 && (m + dir * (half + 6f + TW("20", 2) / 2f) - new Vector2(cx, cy)).magnitude < brScale - 10f)
                 {
                     string t = Mathf.Abs(p).ToString();
                     var at = m + dir * (half + 6f); c.Text((int)at.x, (int)at.y - 7, t, White, 2);
@@ -326,7 +328,7 @@ namespace MiG29SMTInstruments
                 if (v % 200 == 0) c.Text(X1 - tapeW + 15, y - 7, v.ToString(), White, 2);
             }
             if (s.missileIncoming && s.blink) { string t = "MISSILE"; c.Fill(cx - TW(t, 3) / 2 - 4, attY1 - 40, TW(t, 3) + 8, 29, WarnBack); c.Text(cx - TW(t, 3) / 2, attY1 - 36, t, Red, 3); }
-            if (s.gearDown || s.gearMoving) c.Text(X0 + tapeW + 6, attY0 + 8, "GEAR", s.gearMoving ? Amber : Green, 2);
+            if (s.gearDown || s.gearMoving) { c.Fill(X0 + tapeW + 3, attY0 + 5, TW("GEAR", 2) + 6, 20, Black); c.Text(X0 + tapeW + 6, attY0 + 8, "GEAR", s.gearMoving ? Amber : Green, 2); }   // on a dark patch: it sat on the ladder
             c.Clip(0, 0, W, H);
             string ias = Mathf.RoundToInt(s.iasKmh).ToString(), alt = Mathf.RoundToInt(s.altM).ToString();
             ValueBox(c, X0, cy - 18, tapeW + 16, 36, ias, s.iasKmh > 1450f ? Red : White, 3);
