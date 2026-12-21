@@ -10,6 +10,25 @@
 - **The SMT on the stores panel.** The head-on drawing above the weapon stations on the tactical display is the SMT, not the
   KR-67.
 
+**Fixes**
+
+- **Nose-gear bay.** With the gear up you could see the sky through the front of the nose-gear bay and through thin slits along
+  the intake walls. The belly is closed now.
+- **Boarding ladder.** The ladder stood too far forward and its hooks went through the windscreen. It now hangs beside the
+  cockpit, hooked over the sill.
+- **Overwing louvres.** Open, the slats hung far below the skin. They now open half as far.
+- **Liveries.** The small yellow "2" and "3" stencils that every livery inherited from the source model are gone, including
+  the one inside the BDF fin badge.
+- **Cockpit lettering.** The compass card had east and west swapped; some gauge labels sat under the needle hubs; long caution
+  lamp captions ran to the lamp's edges; the start-up screen title showed the game's internal name.
+- **Intake covers.** No more streaks across the red covers.
+- **On-screen cues.** The cue labels and their shadows scale with the screen size instead of shrinking at 1440p and 4K.
+- **Sound.** The SPO-15 and Cobra tones follow the game's volume settings.
+- **AI MiGs.** Smoke, nozzles, louvres and the parked kit now work on AI jets too.
+- **Fuel time.** The readout shows --:-- when no fuel is burning instead of a stale time.
+- **Hold-the-lock cue.** Works with every semi-active missile the MiG fires (Taiga Arsenal's R-27ER too), not only the R-27R.
+- **Log.** The mod no longer writes a line about other mods' aircraft.
+
 ## SMT 0.3.0
 **The MiG-29 damage model.** The SMT now takes damage and breaks apart as a MiG-29, not as a reskinned KR-67, with everything
 from the MiG-29 Fulcrum mod's Update 9.5. The spine tank also holds its fuel now.
