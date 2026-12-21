@@ -35,6 +35,8 @@
   failure showed nothing there. It works now.
 - **Smoke trail.** Each RD-33's smoke follows its own engine: a dead engine no longer smokes.
 - **Night cockpit.** The panel light no longer makes a white glare over the middle of the panel at night.
+- **Gun range readout.** With the gun selected and the target out of range, GUN and the distance sit below the game's gun cross
+  instead of on it.
 
 ## SMT 0.3.0
 **The MiG-29 damage model.** The SMT now takes damage and breaks apart as a MiG-29, not as a reskinned KR-67, with everything
