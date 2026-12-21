@@ -21,7 +21,7 @@ namespace MiG29SMTInstruments
                 if (stock == null || stock.name.StartsWith("MiG29SMT_")) return;
                 var own = UnityEngine.Object.Instantiate(stock);   // keeps the stock sounds and animation
                 own.name = "MiG29SMT_" + stock.name;
-                own.bootTitleText = "{platform_name}  BTS SELF TEST";
+                own.bootTitleText = "MIG-29SMT  BTS SELF TEST";   // the game's {platform_name} is its key, with underscores
                 own.sequence = new List<BootSequence.BootSequenceElement>
                 {
                     El(BootSequence.BootSequenceElementType.LINE_BY_LINE, 2f, "MFI-10 DISPLAYS ... OK\nBTsVM-486 ...... OK\nINS / GPS ....... OK\nRD-33 SER.3 ..... OK"),
