@@ -65,6 +65,7 @@ namespace MiG29SMTInstruments
             TryPatch(harmony, typeof(BlastAim), "missile blast aim points");   // blast lines aimed deeper into the MiG's parts (BlastAim.cs)
             TryPatch(harmony, typeof(NoBootScreen), "HUD start-up screen");
             TryPatch(harmony, typeof(StiffJoints), "stiff joints");   // 0.35 took our joint setting for its wing flex (ColdFront.cs)
+            TryPatch(harmony, typeof(EngineTelemetryNames), "HUD engine readouts");   // the MiG's engine parts are nacelle_L/R, not engine_L/R (ColdFront.cs)
             TryPatch(harmony, typeof(StartUpText), "start-up text");   // SmtExtras.cs
             TryPatch(harmony, typeof(SmtBoot), "start-up on the MFDs");   // BootPages.cs
             TryPatch(harmony, typeof(HudAppsAdd), "HUD readouts");   // HudApps.cs

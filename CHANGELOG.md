@@ -31,6 +31,9 @@
 - **Fuel time.** The readout shows --:-- when no fuel is burning instead of a stale time.
 - **Hold-the-lock cue.** Works with every semi-active missile the MiG fires (Taiga Arsenal's R-27ER too), not only the R-27R.
 - **Log.** The mod no longer writes a line about other mods' aircraft.
+- **HUD engine readouts.** The HUD's engine panel (RPM, throttle, FAILED, DAMAGED) never found the MiG's engines, so an engine
+  failure showed nothing there. It works now.
+- **Smoke trail.** Each RD-33's smoke follows its own engine: a dead engine no longer smokes.
 
 ## SMT 0.3.0
 **The MiG-29 damage model.** The SMT now takes damage and breaks apart as a MiG-29, not as a reskinned KR-67, with everything
