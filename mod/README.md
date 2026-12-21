@@ -19,6 +19,28 @@ The SMT appears in medium hangars, shelters and revetments on land bases, in the
 Encyclopedia. It is rank 3 and costs $90 million.
 Multiplayer: everyone needs the same mod set (Blueprinter checks this).
 
+## New in 0.3.0
+Each can be switched or re-keyed in Configuration Manager (F1), under the section named in brackets.
+- **MFD pages** (Cockpit > Left / Right MFD page key, Ctrl+[ and Ctrl+]): the left screen steps through the flight display, RADAR
+  (contacts by bearing and range) and MAP (threats round the jet); the right through engines, ENG FUEL and DAMAGE.
+- **TV seeker** (TV weapons): with Taiga Arsenal's Kh-29T or KAB-500Kr, the centre screen shows the seeker's picture. Its slew,
+  lock, zoom and mode keys are optional and unbound by default.
+- **R-77 active cue** (Weapons > R-77 active cue): after an R-77 launch, how long to keep the radar on before its own seeker takes over.
+- **SMT start-up text** (Cockpit > SMT start-up text): a cold start runs the SMT's own self-test.
+- **OEPS-29 IRST** (Weapons > OEPS-29 IRST): finds aircraft by their heat without the radar, about 15 km head-on and 25 km from
+  behind, within 60 degrees of the nose.
+- **Shchel-3UM helmet sight** (Weapons > Helmet sight key, Ctrl+H): with a heat-seeking missile selected, the aircraft you look at
+  becomes your target, up to 45 degrees off the nose.
+- **HUD readouts** (HUD): fuel time left, drop tank fuel, and the R-27R hold-the-lock cue on the glass, on the flat HUD too.
+- **Gunsight, bombing and rocket cue** (Weapons), **BEAM cue** (Countermeasures) and **radar warning tones** (Cockpit > SPO-15
+  sound volume, 0 = off).
+- **Shock diamonds** (Looks) in full afterburner low down; an **RD-33 smoke trail** you can turn on (Looks > RD-33 smoke trail,
+  off by default: the SMT's series 3 engines smoke far less than the 9.12's).
+- **One engine out** (Flight > Asymmetric thrust): each engine pushes from its own nozzle, so losing one yaws the jet.
+- **Overwing louvres** and a **ladder and covers when parked** (Looks).
+- **Worn liveries**: a weathered version of the grey and of each team scheme.
+- **Taiga Arsenal presets** in the hangar when Taiga Arsenal is installed, and optional **Russian text** (Cockpit > Russian text).
+
 ## Features
 - **Flight model** from the MiG-29 Fulcrum mod, tuned offline against published MiG-29 data: ~1,530 km/h at sea level, Mach 2.24
   at 13 km, ~210 km/h stall, ~28 deg/s instantaneous and ~19-20 deg/s sustained turn, 9 g limit, RD-33 engines (52 kN dry /
