@@ -243,6 +243,7 @@ namespace MiG29SMTInstruments
                             if (a.GetComponent<IrstSensor>() == null) a.gameObject.AddComponent<IrstSensor>();   // OEPS-29 (Sensors.cs)
                             if (a.GetComponent<ExhaustDriver>() == null) a.gameObject.AddComponent<ExhaustDriver>();   // smoke and shock diamonds (Exhaust.cs)
                             if (a.GetComponent<LouvreDriver>() == null) a.gameObject.AddComponent<LouvreDriver>();   // overwing louvres (Louvres.cs)
+                            if (a.GetComponent<BaySealDriver>() == null) a.gameObject.AddComponent<BaySealDriver>();   // nose-bay seal with the gear up (BaySeal.cs)
                             if (a.GetComponent<ParkedDriver>() == null) a.gameObject.AddComponent<ParkedDriver>();   // ladder and covers (Parked.cs)
                         }
                     Holes.MiGsPresent = any;
