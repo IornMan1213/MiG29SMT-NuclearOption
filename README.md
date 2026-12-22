@@ -14,6 +14,9 @@ an all-glass cockpit, the R-77, laser-guided and anti-radiation strike weapons, 
 
 ![The MiG-29SMT in BDF Steel 41](docs/img/smt_preview.jpg)
 
+**0.3.1**: the start-up runs on all three screens with the SMT's own wireframe, plus fixes to the nose-gear bay and doors, the
+boarding ladder, the louvres, the flight display, the HUD engine readouts and the night panel light. See the [changelog](CHANGELOG.md).
+
 ## New in 0.3.0
 
 Ready for Nuclear Option 0.35 (Cold Front), plus:

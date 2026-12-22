@@ -1,6 +1,13 @@
 # Changelog
 
-## SMT 0.3.1 (in progress, not released)
+## SMT 0.3.1
+The start-up on all three screens, and fixes from a close look at every part of the jet. Same requirements as 0.3.0: Nuclear Option
+0.35 and Blueprinter 2.2.0 or newer.
+
+**Multiplayer:** everyone in a server needs the same version.
+
+**New**
+
 - **Start-up on all three screens.** On a cold start each big display runs its own self-test alongside the game's text: the left
   one the flight systems and INS alignment, the centre one the stores and sensors, the right one both engines spooling up and a
   caution lamp test. They power up one after another and hand over to the normal pages when the start-up ends.
