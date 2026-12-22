@@ -101,6 +101,8 @@ on 0.35, and this one does not work on 0.34.
 - **Terrain warning.** The spoken "terrain" warning works.
 - **The gun no longer goes with the nose cone.** It sat in the cockpit section but was attached to the nose cone, so losing only the
   nose cone stopped it firing.
+- **A clean nose gear well.** The model's own well walls sat on the bay walls added later, and the two flickered over each
+  other: patches of the paint scheme over the bay panels. The old walls are gone.
 - **Loading screens of the SMT.** The four loading screens showed the 9.12; they now show the SMT in flight, in its BDF
   liveries. Its card in DOORMAN's mod list has a picture too, and so has the plugin's.
 - **Dash corners closed.** The outside showed through a gap at each end of the dash, between the instrument panel and the foot of
@@ -113,8 +115,6 @@ on 0.35, and this one does not work on 0.34.
   build filled its tanks to the 9.12's 3,690 kg. The extra 770 kg sits in the fuselage tanks under the raised spine. Range and
   endurance grow by about a fifth; with full internal fuel the jet is a little heavier, so it turns and climbs a little less until
   some is burned.
-- **A clean nose gear well.** The model's own well walls sat on the bay walls added later, and the two flickered over each
-  other: patches of the paint scheme over the bay panels. The old walls are gone.
 - **Dropping an empty drop tank no longer destroys the jet.** Once a tank had fed most of its fuel into the internal tanks (for
   example after a while in flight with the internal tanks half full), releasing it threw the jet away at once, and could push
   nearby boats and aircraft. The game took the full tank's weight off a fuselage part that no longer carried it. The fuel weight
