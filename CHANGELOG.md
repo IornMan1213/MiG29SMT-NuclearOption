@@ -19,8 +19,8 @@ The start-up on all three screens, and fixes from a close look at every part of 
 
 **Fixes**
 
-- **Nose-gear bay.** With the gear up you could see the sky through the front of the nose-gear bay and through thin slits along
-  the intake walls. The belly is closed now.
+- **Nose-gear bay.** From below you could see the sky through the nose-gear bay, with the gear up or down: 0.3.0 lost some of the
+  belly skin around it. The skin is back.
 - **Nose-gear doors.** Open, the nose-gear doors swung into the intakes. They now open 60 degrees and hang clear of them.
 - **Flight display.** The pitch numbers no longer collide with the bank scale, and the GEAR label sits on a dark patch instead of on
   the pitch ladder.
